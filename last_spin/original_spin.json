@@ -1,0 +1,1223 @@
+{
+  "type" : "slot_game",
+  "stake" : 1.0,
+  "cumulativeWinAmount" : 20.6,
+  "accumulatedWinAmount" : 0.8,
+  "winAmount" : 0.8,
+  "spinNum" : 1,
+  "totalSpins" : 20,
+  "reelsSetIndex" : 0,
+  "reelStopPositions" : [ 49, 37, 21, 3, 32, 24 ],
+  "gridDim" : [ 6, 5 ],
+  "grid" : [ [ 11, 2, 2, 2, 1 ], [ 1, 4, 3, 3, 6 ], [ 1, 2, 1, 6, 6 ], [ 1, 2, 4, 4, 1 ], [ 1, 5, 1, 2, 8 ], [ 1, 2, 2, 1, 3 ] ],
+  "slotGameStickyData" : {
+    "stickyReels" : [ ],
+    "stickyPos" : [ ],
+    "stickyTileIds" : [ ]
+  },
+  "stakeMultiplier" : 1.0,
+  "recursionLevel" : 0,
+  "payoutData" : [ {
+    "type" : "contacts",
+    "winAmount" : 0.8,
+    "contacts" : [ {
+      "type" : "contact",
+      "winAmount" : 0.4,
+      "contactSize" : 10,
+      "payoutSymbolId" : 1,
+      "contactStart" : {
+        "reelInd" : 0,
+        "rowInd" : 4
+      },
+      "contact1DimPos" : [ 1, 2, 3, 4, 5, 14, 16, 23, 24, 27 ],
+      "contact1DimSym" : [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+      "contact2DimPos" : [ [ 4 ], [ 0 ], [ 0, 2 ], [ 0, 4 ], [ 0, 2 ], [ 0, 3 ] ],
+      "contact2DimSym" : [ [ 1 ], [ 1 ], [ 1, 1 ], [ 1, 1 ], [ 1, 1 ], [ 1, 1 ] ],
+      "localMultiplier" : 1.0,
+      "singularPayout" : 0.4,
+      "multipliedPayout" : 0.4
+    }, {
+      "type" : "contact",
+      "winAmount" : 0.4,
+      "contactSize" : 8,
+      "payoutSymbolId" : 2,
+      "contactStart" : {
+        "reelInd" : 0,
+        "rowInd" : 1
+      },
+      "contact1DimPos" : [ 6, 8, 9, 11, 12, 17, 18, 22 ],
+      "contact1DimSym" : [ 2, 2, 2, 2, 2, 2, 2, 2 ],
+      "contact2DimPos" : [ [ 1, 2, 3 ], [ ], [ 1 ], [ 1 ], [ 3 ], [ 1, 2 ] ],
+      "contact2DimSym" : [ [ 2, 2, 2 ], [ ], [ 2 ], [ 2 ], [ 2 ], [ 2, 2 ] ],
+      "localMultiplier" : 1.0,
+      "singularPayout" : 0.4,
+      "multipliedPayout" : 0.4
+    } ],
+    "matchType" : "SCATTERS",
+    "globalMultiplier" : 1.0
+  }, {
+    "type" : "explode_fall",
+    "winAmount" : 0.0,
+    "holdReels" : [ 1, 1, 1, 1, 2, 2, 4, 5 ],
+    "holdPositions" : [ 4, 3, 2, 1, 4, 3, 4, 4 ],
+    "holdSymbolIds" : [ 6, 3, 3, 4, 6, 6, 8, 3 ],
+    "explodeReels" : [ 0, 1, 2, 3, 4, 5, 0, 0, 0, 5, 3, 4, 5, 4, 5, 2, 3, 2 ],
+    "explodePositions" : [ 4, 0, 0, 0, 0, 0, 1, 2, 3, 3, 4, 3, 2, 2, 1, 2, 1, 1 ],
+    "explodeSymbolIds" : [ 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 2, 2, 1, 2, 1, 2, 2 ],
+    "fallReels" : [ 0, 3, 3, 4 ],
+    "fallStarts" : [ 0, 3, 2, 1 ],
+    "fallStops" : [ 4, 4, 3, 3 ],
+    "fallSymbolIds" : [ 11, 4, 4, 5 ]
+  }, {
+    "type" : "slot_game",
+    "cumulativeWinAmount" : 19.8,
+    "accumulatedWinAmount" : 1.4,
+    "winAmount" : 0.6,
+    "spinNum" : 2,
+    "totalSpins" : 20,
+    "reelsSetIndex" : 0,
+    "reelStopPositions" : [ 13, 15, 27, 3, 10, 25 ],
+    "gridDim" : [ 6, 5 ],
+    "grid" : [ [ 1, 4, 3, 1, 2 ], [ 2, 1, 2, 3, 2 ], [ 2, 3, 1, 4, 5 ], [ 1, 2, 4, 4, 1 ], [ 2, 1, 3, 1, 3 ], [ 2, 2, 1, 3, 3 ] ],
+    "slotGameStickyData" : {
+      "stickyReels" : [ 0, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5 ],
+      "stickyPos" : [ 4, 4, 3, 2, 1, 4, 3, 4, 3, 4, 3, 4 ],
+      "stickyTileIds" : [ 11, 6, 3, 3, 4, 6, 6, 4, 4, 8, 5, 3 ]
+    },
+    "stakeMultiplier" : 1.0,
+    "recursionLevel" : 1,
+    "payoutData" : [ {
+      "type" : "contacts",
+      "winAmount" : 0.6,
+      "contacts" : [ {
+        "type" : "contact",
+        "winAmount" : 0.2,
+        "contactSize" : 9,
+        "payoutSymbolId" : 1,
+        "contactStart" : {
+          "reelInd" : 0,
+          "rowInd" : 0
+        },
+        "contact1DimPos" : [ 0, 3, 7, 10, 14, 17, 18, 22, 27 ],
+        "contact1DimSym" : [ 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+        "contact2DimPos" : [ [ 0, 3 ], [ 1 ], [ 2 ], [ 0, 4 ], [ 1, 3 ], [ 2 ] ],
+        "contact2DimSym" : [ [ 1, 1 ], [ 1 ], [ 1 ], [ 1, 1 ], [ 1, 1 ], [ 1 ] ],
+        "localMultiplier" : 1.0,
+        "singularPayout" : 0.2,
+        "multipliedPayout" : 0.2
+      }, {
+        "type" : "contact",
+        "winAmount" : 0.4,
+        "contactSize" : 9,
+        "payoutSymbolId" : 2,
+        "contactStart" : {
+          "reelInd" : 0,
+          "rowInd" : 4
+        },
+        "contact1DimPos" : [ 1, 2, 4, 5, 9, 11, 13, 24, 25 ],
+        "contact1DimSym" : [ 2, 2, 2, 2, 2, 2, 2, 2, 2 ],
+        "contact2DimPos" : [ [ 4 ], [ 0, 2, 4 ], [ 0 ], [ 1 ], [ 0 ], [ 0, 1 ] ],
+        "contact2DimSym" : [ [ 2 ], [ 2, 2, 2 ], [ 2 ], [ 2 ], [ 2 ], [ 2, 2 ] ],
+        "localMultiplier" : 1.0,
+        "singularPayout" : 0.4,
+        "multipliedPayout" : 0.4
+      } ],
+      "matchType" : "SCATTERS",
+      "globalMultiplier" : 1.0
+    }, {
+      "type" : "explode_fall",
+      "winAmount" : 0.0,
+      "holdReels" : [ 2, 2, 4, 5, 5 ],
+      "holdPositions" : [ 4, 3, 4, 4, 3 ],
+      "holdSymbolIds" : [ 5, 4, 3, 3, 3 ],
+      "explodeReels" : [ 0, 0, 3, 0, 1, 2, 4, 5, 3, 4, 5, 5, 2, 4, 1, 3, 1, 1 ],
+      "explodePositions" : [ 0, 3, 0, 4, 0, 0, 0, 0, 4, 3, 2, 1, 2, 1, 4, 1, 2, 1 ],
+      "explodeSymbolIds" : [ 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 2, 1, 1, 2, 2, 2, 1 ],
+      "fallReels" : [ 0, 0, 1, 2, 3, 3, 4 ],
+      "fallStarts" : [ 2, 1, 3, 1, 3, 2, 2 ],
+      "fallStops" : [ 4, 3, 4, 2, 4, 3, 3 ],
+      "fallSymbolIds" : [ 3, 4, 3, 3, 4, 4, 3 ]
+    }, {
+      "type" : "slot_game",
+      "cumulativeWinAmount" : 19.2,
+      "accumulatedWinAmount" : 1.9,
+      "winAmount" : 0.5,
+      "spinNum" : 3,
+      "totalSpins" : 20,
+      "reelsSetIndex" : 0,
+      "reelStopPositions" : [ 43, 33, 37, 16, 3, 50 ],
+      "gridDim" : [ 6, 5 ],
+      "grid" : [ [ 1, 2, 2, 2, 1 ], [ 3, 6, 3, 3, 1 ], [ 3, 6, 5, 1, 2 ], [ 6, 3, 5, 3, 3 ], [ 2, 4, 3, 1, 3 ], [ 4, 2, 7, 2, 6 ] ],
+      "slotGameStickyData" : {
+        "stickyReels" : [ 0, 0, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5 ],
+        "stickyPos" : [ 4, 3, 4, 4, 3, 2, 4, 3, 4, 3, 4, 3 ],
+        "stickyTileIds" : [ 3, 4, 3, 5, 4, 3, 4, 4, 3, 3, 3, 3 ]
+      },
+      "stakeMultiplier" : 1.0,
+      "recursionLevel" : 2,
+      "payoutData" : [ {
+        "type" : "contacts",
+        "winAmount" : 0.5,
+        "contacts" : [ {
+          "type" : "contact",
+          "winAmount" : 0.5,
+          "contactSize" : 9,
+          "payoutSymbolId" : 3,
+          "contactStart" : {
+            "reelInd" : 1,
+            "rowInd" : 0
+          },
+          "contact1DimPos" : [ 1, 2, 9, 13, 16, 19, 21, 27, 28 ],
+          "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+          "contact2DimPos" : [ [ ], [ 0, 2, 3 ], [ 0 ], [ 1, 3, 4 ], [ 2, 4 ], [ ] ],
+          "contact2DimSym" : [ [ ], [ 3, 3, 3 ], [ 3 ], [ 3, 3, 3 ], [ 3, 3 ], [ ] ],
+          "localMultiplier" : 1.0,
+          "singularPayout" : 0.5,
+          "multipliedPayout" : 0.5
+        } ],
+        "matchType" : "SCATTERS",
+        "globalMultiplier" : 1.0
+      }, {
+        "type" : "explode_fall",
+        "winAmount" : 0.0,
+        "holdReels" : [ 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 5, 5, 5, 5, 5 ],
+        "holdPositions" : [ 4, 3, 2, 1, 0, 4, 4, 3, 2, 1, 4, 3, 2, 1, 0 ],
+        "holdSymbolIds" : [ 1, 2, 2, 2, 1, 1, 2, 1, 5, 6, 6, 2, 7, 2, 4 ],
+        "explodeReels" : [ 1, 2, 4, 3, 3, 4, 1, 3, 1 ],
+        "explodePositions" : [ 0, 0, 4, 4, 3, 2, 3, 1, 2 ],
+        "explodeSymbolIds" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+        "fallReels" : [ 1, 3, 3, 4, 4, 4 ],
+        "fallStarts" : [ 1, 2, 0, 3, 1, 0 ],
+        "fallStops" : [ 3, 4, 3, 4, 3, 2 ],
+        "fallSymbolIds" : [ 6, 5, 6, 1, 4, 2 ]
+      }, {
+        "type" : "slot_game",
+        "cumulativeWinAmount" : 18.7,
+        "accumulatedWinAmount" : 2.1,
+        "winAmount" : 0.2,
+        "spinNum" : 4,
+        "totalSpins" : 20,
+        "reelsSetIndex" : 0,
+        "reelStopPositions" : [ 12, 41, 47, 31, 23, 23 ],
+        "gridDim" : [ 6, 5 ],
+        "grid" : [ [ 1, 1, 4, 3, 1 ], [ 6, 1, 5, 2, 3 ], [ 3, 10, 13, 3, 2 ], [ 8, 1, 4, 1, 5 ], [ 2, 3, 1, 3, 2 ], [ 4, 1, 2, 2, 1 ] ],
+        "slotGameStickyData" : {
+          "stickyReels" : [ 0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5 ],
+          "stickyPos" : [ 4, 3, 2, 1, 0, 4, 3, 4, 3, 2, 1, 4, 3, 4, 3, 2, 4, 3, 2, 1, 0 ],
+          "stickyTileIds" : [ 1, 2, 2, 2, 1, 1, 6, 2, 1, 5, 6, 5, 6, 1, 4, 2, 6, 2, 7, 2, 4 ]
+        },
+        "stakeMultiplier" : 1.0,
+        "recursionLevel" : 3,
+        "payoutData" : [ {
+          "type" : "contacts",
+          "winAmount" : 0.2,
+          "contacts" : [ {
+            "type" : "contact",
+            "winAmount" : 0.2,
+            "contactSize" : 9,
+            "payoutSymbolId" : 1,
+            "contactStart" : {
+              "reelInd" : 0,
+              "rowInd" : 0
+            },
+            "contact1DimPos" : [ 0, 6, 7, 9, 11, 16, 21, 24, 29 ],
+            "contact1DimSym" : [ 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+            "contact2DimPos" : [ [ 0, 1, 4 ], [ 1 ], [ ], [ 1, 3 ], [ 2 ], [ 1, 4 ] ],
+            "contact2DimSym" : [ [ 1, 1, 1 ], [ 1 ], [ ], [ 1, 1 ], [ 1 ], [ 1, 1 ] ],
+            "localMultiplier" : 1.0,
+            "singularPayout" : 0.2,
+            "multipliedPayout" : 0.2
+          } ],
+          "matchType" : "SCATTERS",
+          "globalMultiplier" : 1.0
+        }, {
+          "type" : "explode_fall",
+          "winAmount" : 0.0,
+          "holdReels" : [ 1, 1, 1, 2, 2, 2, 2, 2, 3, 4, 4 ],
+          "holdPositions" : [ 4, 3, 2, 4, 3, 2, 1, 0, 4, 4, 3 ],
+          "holdSymbolIds" : [ 3, 2, 5, 2, 3, 13, 10, 3, 5, 2, 3 ],
+          "explodeReels" : [ 0, 0, 0, 3, 4, 5, 5, 3, 1 ],
+          "explodePositions" : [ 0, 1, 4, 3, 2, 1, 4, 1, 1 ],
+          "explodeSymbolIds" : [ 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+          "fallReels" : [ 0, 0, 1, 3, 3, 4, 4, 5, 5, 5 ],
+          "fallStarts" : [ 3, 2, 0, 2, 0, 1, 0, 3, 2, 0 ],
+          "fallStops" : [ 4, 3, 1, 3, 2, 2, 1, 4, 3, 2 ],
+          "fallSymbolIds" : [ 3, 4, 6, 4, 8, 3, 2, 2, 2, 4 ]
+        }, {
+          "type" : "slot_game",
+          "cumulativeWinAmount" : 18.5,
+          "accumulatedWinAmount" : 3.0,
+          "winAmount" : 0.9,
+          "spinNum" : 5,
+          "totalSpins" : 20,
+          "reelsSetIndex" : 0,
+          "reelStopPositions" : [ 43, 29, 46, 50, 16, 2 ],
+          "gridDim" : [ 6, 5 ],
+          "grid" : [ [ 1, 2, 2, 2, 1 ], [ 3, 3, 1, 2, 3 ], [ 5, 3, 10, 13, 3 ], [ 3, 3, 2, 1, 2 ], [ 4, 2, 3, 5, 2 ], [ 7, 2, 6, 1, 4 ] ],
+          "slotGameStickyData" : {
+            "stickyReels" : [ 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5 ],
+            "stickyPos" : [ 4, 3, 4, 3, 2, 1, 4, 3, 2, 1, 0, 4, 3, 2, 4, 3, 2, 1, 4, 3, 2 ],
+            "stickyTileIds" : [ 3, 4, 3, 2, 5, 6, 2, 3, 13, 10, 3, 5, 4, 8, 2, 3, 3, 2, 2, 2, 4 ]
+          },
+          "stakeMultiplier" : 1.0,
+          "recursionLevel" : 4,
+          "payoutData" : [ {
+            "type" : "contacts",
+            "winAmount" : 0.9,
+            "contacts" : [ {
+              "type" : "contact",
+              "winAmount" : 0.4,
+              "contactSize" : 9,
+              "payoutSymbolId" : 2,
+              "contactStart" : {
+                "reelInd" : 0,
+                "rowInd" : 1
+              },
+              "contact1DimPos" : [ 6, 10, 11, 12, 15, 18, 19, 27, 28 ],
+              "contact1DimSym" : [ 2, 2, 2, 2, 2, 2, 2, 2, 2 ],
+              "contact2DimPos" : [ [ 1, 2, 3 ], [ 3 ], [ ], [ 2, 4 ], [ 1, 4 ], [ 1 ] ],
+              "contact2DimSym" : [ [ 2, 2, 2 ], [ 2 ], [ ], [ 2, 2 ], [ 2, 2 ], [ 2 ] ],
+              "localMultiplier" : 1.0,
+              "singularPayout" : 0.4,
+              "multipliedPayout" : 0.4
+            }, {
+              "type" : "contact",
+              "winAmount" : 0.5,
+              "contactSize" : 8,
+              "payoutSymbolId" : 3,
+              "contactStart" : {
+                "reelInd" : 1,
+                "rowInd" : 0
+              },
+              "contact1DimPos" : [ 1, 3, 7, 8, 9, 16, 25, 26 ],
+              "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3 ],
+              "contact2DimPos" : [ [ ], [ 0, 1, 4 ], [ 1, 4 ], [ 0, 1 ], [ 2 ], [ ] ],
+              "contact2DimSym" : [ [ ], [ 3, 3, 3 ], [ 3, 3 ], [ 3, 3 ], [ 3 ], [ ] ],
+              "localMultiplier" : 1.0,
+              "singularPayout" : 0.5,
+              "multipliedPayout" : 0.5
+            } ],
+            "matchType" : "SCATTERS",
+            "globalMultiplier" : 1.0
+          }, {
+            "type" : "explode_fall",
+            "winAmount" : 0.0,
+            "holdReels" : [ 0, 5, 5, 5 ],
+            "holdPositions" : [ 4, 4, 3, 2 ],
+            "holdSymbolIds" : [ 1, 4, 1, 6 ],
+            "explodeReels" : [ 0, 0, 0, 1, 3, 4, 3, 2, 4, 3, 5, 4, 1, 1, 3, 2, 1 ],
+            "explodePositions" : [ 1, 2, 3, 0, 0, 4, 4, 4, 2, 2, 1, 1, 4, 3, 1, 1, 1 ],
+            "explodeSymbolIds" : [ 2, 2, 2, 3, 3, 2, 2, 3, 3, 2, 2, 2, 3, 2, 3, 3, 3 ],
+            "fallReels" : [ 0, 1, 2, 2, 2, 3, 4, 4, 5 ],
+            "fallStarts" : [ 0, 2, 3, 2, 0, 3, 3, 0, 0 ],
+            "fallStops" : [ 3, 4, 4, 3, 2, 4, 4, 3, 1 ],
+            "fallSymbolIds" : [ 1, 1, 13, 10, 5, 1, 5, 4, 7 ]
+          }, {
+            "type" : "slot_game",
+            "cumulativeWinAmount" : 17.6,
+            "accumulatedWinAmount" : 4.0,
+            "winAmount" : 1.0,
+            "spinNum" : 6,
+            "totalSpins" : 20,
+            "reelsSetIndex" : 0,
+            "reelStopPositions" : [ 11, 27, 37, 25, 14, 7 ],
+            "gridDim" : [ 6, 5 ],
+            "grid" : [ [ 2, 1, 1, 4, 3 ], [ 3, 1, 3, 3, 1 ], [ 3, 6, 5, 1, 2 ], [ 2, 1, 3, 2, 3 ], [ 3, 2, 4, 2, 3 ], [ 3, 3, 6, 1, 2 ] ],
+            "slotGameStickyData" : {
+              "stickyReels" : [ 0, 0, 1, 2, 2, 2, 3, 4, 4, 5, 5, 5, 5 ],
+              "stickyPos" : [ 4, 3, 4, 4, 3, 2, 4, 4, 3, 4, 3, 2, 1 ],
+              "stickyTileIds" : [ 1, 1, 1, 13, 10, 5, 1, 5, 4, 4, 1, 6, 7 ]
+            },
+            "stakeMultiplier" : 1.0,
+            "recursionLevel" : 5,
+            "payoutData" : [ {
+              "type" : "contacts",
+              "winAmount" : 1.0,
+              "contacts" : [ {
+                "type" : "contact",
+                "winAmount" : 1.0,
+                "contactSize" : 11,
+                "payoutSymbolId" : 3,
+                "contactStart" : {
+                  "reelInd" : 0,
+                  "rowInd" : 4
+                },
+                "contact1DimPos" : [ 1, 2, 4, 5, 11, 13, 15, 19, 24, 27, 28 ],
+                "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                "contact2DimPos" : [ [ 4 ], [ 0, 2, 3 ], [ 0 ], [ 2, 4 ], [ 0, 4 ], [ 0, 1 ] ],
+                "contact2DimSym" : [ [ 3 ], [ 3, 3, 3 ], [ 3 ], [ 3, 3 ], [ 3, 3 ], [ 3, 3 ] ],
+                "localMultiplier" : 1.0,
+                "singularPayout" : 1.0,
+                "multipliedPayout" : 1.0
+              } ],
+              "matchType" : "SCATTERS",
+              "globalMultiplier" : 1.0
+            }, {
+              "type" : "explode_fall",
+              "winAmount" : 0.0,
+              "holdReels" : [ 1, 2, 2, 2, 2, 5, 5, 5 ],
+              "holdPositions" : [ 4, 4, 3, 2, 1, 4, 3, 2 ],
+              "holdSymbolIds" : [ 1, 2, 1, 5, 6, 2, 1, 6 ],
+              "explodeReels" : [ 0, 1, 2, 4, 4, 5, 3, 3, 5, 1, 1 ],
+              "explodePositions" : [ 4, 0, 0, 0, 4, 0, 4, 2, 1, 3, 2 ],
+              "explodeSymbolIds" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+              "fallReels" : [ 0, 0, 0, 0, 1, 3, 3, 3, 4, 4, 4 ],
+              "fallStarts" : [ 3, 2, 1, 0, 1, 3, 1, 0, 3, 2, 1 ],
+              "fallStops" : [ 4, 3, 2, 1, 3, 4, 3, 2, 4, 3, 2 ],
+              "fallSymbolIds" : [ 4, 1, 1, 2, 1, 2, 1, 2, 2, 4, 2 ]
+            }, {
+              "type" : "slot_game",
+              "cumulativeWinAmount" : 16.6,
+              "accumulatedWinAmount" : 4.9,
+              "winAmount" : 0.9,
+              "spinNum" : 7,
+              "totalSpins" : 20,
+              "reelsSetIndex" : 0,
+              "reelStopPositions" : [ 8, 11, 42, 17, 7, 23 ],
+              "gridDim" : [ 6, 5 ],
+              "grid" : [ [ 3, 2, 3, 2, 1 ], [ 6, 1, 3, 5, 2 ], [ 2, 2, 1, 1, 5 ], [ 3, 5, 3, 3, 3 ], [ 3, 5, 3, 2, 1 ], [ 4, 1, 2, 2, 1 ] ],
+              "slotGameStickyData" : {
+                "stickyReels" : [ 0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5 ],
+                "stickyPos" : [ 4, 3, 2, 1, 4, 3, 4, 3, 2, 1, 4, 3, 2, 4, 3, 2, 4, 3, 2 ],
+                "stickyTileIds" : [ 4, 1, 1, 2, 1, 1, 2, 1, 5, 6, 2, 1, 2, 2, 4, 2, 2, 1, 6 ]
+              },
+              "stakeMultiplier" : 1.0,
+              "recursionLevel" : 6,
+              "payoutData" : [ {
+                "type" : "contacts",
+                "winAmount" : 0.9,
+                "contacts" : [ {
+                  "type" : "contact",
+                  "winAmount" : 0.4,
+                  "contactSize" : 8,
+                  "payoutSymbolId" : 2,
+                  "contactStart" : {
+                    "reelInd" : 0,
+                    "rowInd" : 1
+                  },
+                  "contact1DimPos" : [ 2, 6, 8, 17, 18, 22, 23, 25 ],
+                  "contact1DimSym" : [ 2, 2, 2, 2, 2, 2, 2, 2 ],
+                  "contact2DimPos" : [ [ 1, 3 ], [ 4 ], [ 0, 1 ], [ ], [ 3 ], [ 2, 3 ] ],
+                  "contact2DimSym" : [ [ 2, 2 ], [ 2 ], [ 2, 2 ], [ ], [ 2 ], [ 2, 2 ] ],
+                  "localMultiplier" : 1.0,
+                  "singularPayout" : 0.4,
+                  "multipliedPayout" : 0.4
+                }, {
+                  "type" : "contact",
+                  "winAmount" : 0.5,
+                  "contactSize" : 9,
+                  "payoutSymbolId" : 3,
+                  "contactStart" : {
+                    "reelInd" : 0,
+                    "rowInd" : 0
+                  },
+                  "contact1DimPos" : [ 0, 3, 4, 12, 13, 15, 16, 21, 27 ],
+                  "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                  "contact2DimPos" : [ [ 0, 2 ], [ 2 ], [ ], [ 0, 2, 3, 4 ], [ 0, 2 ], [ ] ],
+                  "contact2DimSym" : [ [ 3, 3 ], [ 3 ], [ ], [ 3, 3, 3, 3 ], [ 3, 3 ], [ ] ],
+                  "localMultiplier" : 1.0,
+                  "singularPayout" : 0.5,
+                  "multipliedPayout" : 0.5
+                } ],
+                "matchType" : "SCATTERS",
+                "globalMultiplier" : 1.0
+              }, {
+                "type" : "explode_fall",
+                "winAmount" : 0.0,
+                "holdReels" : [ 0, 2, 2, 2, 4, 5 ],
+                "holdPositions" : [ 4, 4, 3, 2, 4, 4 ],
+                "holdSymbolIds" : [ 1, 5, 1, 1, 1, 1 ],
+                "explodeReels" : [ 0, 0, 2, 0, 0, 3, 4, 5, 4, 3, 5, 3, 4, 3, 1, 2, 1 ],
+                "explodePositions" : [ 1, 3, 0, 0, 2, 0, 0, 3, 3, 4, 2, 3, 2, 2, 4, 1, 2 ],
+                "explodeSymbolIds" : [ 2, 2, 2, 3, 3, 3, 3, 2, 2, 3, 2, 3, 3, 3, 2, 2, 3 ],
+                "fallReels" : [ 1, 1, 1, 3, 4, 5, 5 ],
+                "fallStarts" : [ 3, 1, 0, 1, 1, 1, 0 ],
+                "fallStops" : [ 4, 3, 2, 4, 3, 3, 2 ],
+                "fallSymbolIds" : [ 5, 1, 6, 5, 5, 1, 4 ]
+              }, {
+                "type" : "slot_game",
+                "cumulativeWinAmount" : 15.7,
+                "accumulatedWinAmount" : 6.3,
+                "winAmount" : 1.4,
+                "spinNum" : 8,
+                "totalSpins" : 20,
+                "reelsSetIndex" : 0,
+                "reelStopPositions" : [ 25, 11, 9, 40, 23, 31 ],
+                "gridDim" : [ 6, 5 ],
+                "grid" : [ [ 3, 3, 2, 2, 5 ], [ 6, 1, 3, 5, 2 ], [ 3, 4, 3, 4, 2 ], [ 3, 1, 1, 2, 2 ], [ 2, 3, 1, 3, 2 ], [ 3, 3, 5, 1, 1 ] ],
+                "slotGameStickyData" : {
+                  "stickyReels" : [ 0, 1, 1, 1, 2, 2, 2, 3, 4, 4, 5, 5, 5 ],
+                  "stickyPos" : [ 4, 4, 3, 2, 4, 3, 2, 4, 4, 3, 4, 3, 2 ],
+                  "stickyTileIds" : [ 1, 5, 1, 6, 5, 1, 1, 5, 1, 5, 1, 1, 4 ]
+                },
+                "stakeMultiplier" : 1.0,
+                "recursionLevel" : 7,
+                "payoutData" : [ {
+                  "type" : "contacts",
+                  "winAmount" : 1.4,
+                  "contacts" : [ {
+                    "type" : "contact",
+                    "winAmount" : 0.4,
+                    "contactSize" : 8,
+                    "payoutSymbolId" : 2,
+                    "contactStart" : {
+                      "reelInd" : 0,
+                      "rowInd" : 2
+                    },
+                    "contact1DimPos" : [ 4, 12, 18, 21, 25, 26, 27, 28 ],
+                    "contact1DimSym" : [ 2, 2, 2, 2, 2, 2, 2, 2 ],
+                    "contact2DimPos" : [ [ 2, 3 ], [ 4 ], [ 4 ], [ 3, 4 ], [ 0, 4 ], [ ] ],
+                    "contact2DimSym" : [ [ 2, 2 ], [ 2 ], [ 2 ], [ 2, 2 ], [ 2, 2 ], [ ] ],
+                    "localMultiplier" : 1.0,
+                    "singularPayout" : 0.4,
+                    "multipliedPayout" : 0.4
+                  }, {
+                    "type" : "contact",
+                    "winAmount" : 1.0,
+                    "contactSize" : 10,
+                    "payoutSymbolId" : 3,
+                    "contactStart" : {
+                      "reelInd" : 0,
+                      "rowInd" : 0
+                    },
+                    "contact1DimPos" : [ 0, 2, 3, 5, 6, 10, 11, 13, 14, 22 ],
+                    "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                    "contact2DimPos" : [ [ 0, 1 ], [ 2 ], [ 0, 2 ], [ 0 ], [ 1, 3 ], [ 0, 1 ] ],
+                    "contact2DimSym" : [ [ 3, 3 ], [ 3 ], [ 3, 3 ], [ 3 ], [ 3, 3 ], [ 3, 3 ] ],
+                    "localMultiplier" : 1.0,
+                    "singularPayout" : 1.0,
+                    "multipliedPayout" : 1.0
+                  } ],
+                  "matchType" : "SCATTERS",
+                  "globalMultiplier" : 1.0
+                }, {
+                  "type" : "explode_fall",
+                  "winAmount" : 0.0,
+                  "holdReels" : [ 0, 5, 5, 5 ],
+                  "holdPositions" : [ 4, 4, 3, 2 ],
+                  "holdSymbolIds" : [ 5, 1, 1, 5 ],
+                  "explodeReels" : [ 0, 0, 4, 0, 0, 2, 3, 5, 4, 3, 4, 3, 2, 5, 1, 2, 4, 1 ],
+                  "explodePositions" : [ 2, 3, 0, 0, 1, 0, 0, 0, 4, 4, 3, 3, 4, 1, 4, 2, 1, 2 ],
+                  "explodeSymbolIds" : [ 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 3, 2, 2, 3, 2, 3, 3, 3 ],
+                  "fallReels" : [ 1, 1, 1, 2, 2, 3, 3, 4 ],
+                  "fallStarts" : [ 3, 1, 0, 3, 1, 2, 1, 2 ],
+                  "fallStops" : [ 4, 3, 2, 4, 3, 4, 3, 4 ],
+                  "fallSymbolIds" : [ 5, 1, 6, 4, 4, 1, 1, 1 ]
+                }, {
+                  "type" : "slot_game",
+                  "cumulativeWinAmount" : 14.3,
+                  "accumulatedWinAmount" : 7.3,
+                  "winAmount" : 1.0,
+                  "spinNum" : 9,
+                  "totalSpins" : 20,
+                  "reelsSetIndex" : 0,
+                  "reelStopPositions" : [ 31, 33, 46, 42, 5, 20 ],
+                  "gridDim" : [ 6, 5 ],
+                  "grid" : [ [ 3, 3, 5, 2, 8 ], [ 3, 6, 3, 3, 1 ], [ 5, 3, 10, 13, 3 ], [ 1, 2, 2, 1, 2 ], [ 3, 1, 3, 5, 3 ], [ 1, 8, 3, 4, 1 ] ],
+                  "slotGameStickyData" : {
+                    "stickyReels" : [ 0, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 5 ],
+                    "stickyPos" : [ 4, 4, 3, 2, 4, 3, 4, 3, 4, 4, 3, 2 ],
+                    "stickyTileIds" : [ 5, 5, 1, 6, 4, 4, 1, 1, 1, 1, 1, 5 ]
+                  },
+                  "stakeMultiplier" : 1.0,
+                  "recursionLevel" : 8,
+                  "payoutData" : [ {
+                    "type" : "contacts",
+                    "winAmount" : 1.0,
+                    "contacts" : [ {
+                      "type" : "contact",
+                      "winAmount" : 1.0,
+                      "contactSize" : 11,
+                      "payoutSymbolId" : 3,
+                      "contactStart" : {
+                        "reelInd" : 0,
+                        "rowInd" : 0
+                      },
+                      "contact1DimPos" : [ 0, 1, 4, 6, 8, 13, 16, 17, 19, 26, 28 ],
+                      "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                      "contact2DimPos" : [ [ 0, 1 ], [ 0, 2, 3 ], [ 1, 4 ], [ ], [ 0, 2, 4 ], [ 2 ] ],
+                      "contact2DimSym" : [ [ 3, 3 ], [ 3, 3, 3 ], [ 3, 3 ], [ ], [ 3, 3, 3 ], [ 3 ] ],
+                      "localMultiplier" : 1.0,
+                      "singularPayout" : 1.0,
+                      "multipliedPayout" : 1.0
+                    } ],
+                    "matchType" : "SCATTERS",
+                    "globalMultiplier" : 1.0
+                  }, {
+                    "type" : "explode_fall",
+                    "winAmount" : 0.0,
+                    "holdReels" : [ 0, 0, 0, 1, 3, 3, 3, 3, 3, 5, 5 ],
+                    "holdPositions" : [ 4, 3, 2, 4, 4, 3, 2, 1, 0, 4, 3 ],
+                    "holdSymbolIds" : [ 8, 2, 5, 1, 2, 1, 2, 2, 1, 1, 4 ],
+                    "explodeReels" : [ 0, 0, 1, 4, 4, 5, 2, 4, 1, 1, 2 ],
+                    "explodePositions" : [ 0, 1, 0, 0, 4, 2, 4, 2, 3, 2, 1 ],
+                    "explodeSymbolIds" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                    "fallReels" : [ 1, 2, 2, 2, 4, 4, 5, 5 ],
+                    "fallStarts" : [ 1, 3, 2, 0, 3, 1, 1, 0 ],
+                    "fallStops" : [ 3, 4, 3, 2, 4, 3, 2, 1 ],
+                    "fallSymbolIds" : [ 6, 13, 10, 5, 5, 1, 8, 1 ]
+                  }, {
+                    "type" : "slot_game",
+                    "cumulativeWinAmount" : 13.3,
+                    "accumulatedWinAmount" : 7.7,
+                    "winAmount" : 0.4,
+                    "spinNum" : 10,
+                    "totalSpins" : 20,
+                    "reelsSetIndex" : 0,
+                    "reelStopPositions" : [ 3, 47, 10, 23, 0, 15 ],
+                    "gridDim" : [ 6, 5 ],
+                    "grid" : [ [ 1, 1, 6, 3, 1 ], [ 5, 10, 12, 2, 3 ], [ 4, 3, 4, 2, 1 ], [ 2, 2, 2, 1, 3 ], [ 3, 1, 7, 2, 4 ], [ 5, 2, 5, 2, 2 ] ],
+                    "slotGameStickyData" : {
+                      "stickyReels" : [ 0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 5, 5, 5, 5 ],
+                      "stickyPos" : [ 4, 3, 2, 4, 3, 4, 3, 2, 4, 3, 2, 1, 0, 4, 3, 4, 3, 2, 1 ],
+                      "stickyTileIds" : [ 8, 2, 5, 1, 6, 13, 10, 5, 2, 1, 2, 2, 1, 5, 1, 1, 4, 8, 1 ]
+                    },
+                    "stakeMultiplier" : 1.0,
+                    "recursionLevel" : 9,
+                    "payoutData" : [ {
+                      "type" : "contacts",
+                      "winAmount" : 0.4,
+                      "contacts" : [ {
+                        "type" : "contact",
+                        "winAmount" : 0.4,
+                        "contactSize" : 9,
+                        "payoutSymbolId" : 2,
+                        "contactStart" : {
+                          "reelInd" : 1,
+                          "rowInd" : 3
+                        },
+                        "contact1DimPos" : [ 3, 9, 11, 15, 19, 20, 22, 23, 29 ],
+                        "contact1DimSym" : [ 2, 2, 2, 2, 2, 2, 2, 2, 2 ],
+                        "contact2DimPos" : [ [ ], [ 3 ], [ 3 ], [ 0, 1, 2 ], [ 3 ], [ 1, 3, 4 ] ],
+                        "contact2DimSym" : [ [ ], [ 2 ], [ 2 ], [ 2, 2, 2 ], [ 2 ], [ 2, 2, 2 ] ],
+                        "localMultiplier" : 1.0,
+                        "singularPayout" : 0.4,
+                        "multipliedPayout" : 0.4
+                      } ],
+                      "matchType" : "SCATTERS",
+                      "globalMultiplier" : 1.0
+                    }, {
+                      "type" : "explode_fall",
+                      "winAmount" : 0.0,
+                      "holdReels" : [ 0, 0, 0, 0, 0, 1, 2, 3, 3, 4 ],
+                      "holdPositions" : [ 4, 3, 2, 1, 0, 4, 4, 4, 3, 4 ],
+                      "holdSymbolIds" : [ 1, 3, 6, 1, 1, 3, 1, 3, 1, 4 ],
+                      "explodeReels" : [ 3, 5, 4, 2, 3, 5, 5, 1, 3 ],
+                      "explodePositions" : [ 0, 3, 3, 3, 2, 1, 4, 3, 1 ],
+                      "explodeSymbolIds" : [ 2, 2, 2, 2, 2, 2, 2, 2, 2 ],
+                      "fallReels" : [ 1, 1, 1, 2, 2, 2, 4, 4, 4, 5, 5 ],
+                      "fallStarts" : [ 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 0 ],
+                      "fallStops" : [ 3, 2, 1, 3, 2, 1, 3, 2, 1, 4, 3 ],
+                      "fallSymbolIds" : [ 12, 10, 5, 4, 3, 4, 7, 1, 3, 5, 5 ]
+                    }, {
+                      "type" : "slot_game",
+                      "cumulativeWinAmount" : 12.9,
+                      "accumulatedWinAmount" : 8.7,
+                      "winAmount" : 1.0,
+                      "spinNum" : 11,
+                      "totalSpins" : 20,
+                      "reelsSetIndex" : 0,
+                      "reelStopPositions" : [ 12, 41, 4, 46, 41, 44 ],
+                      "gridDim" : [ 6, 5 ],
+                      "grid" : [ [ 1, 1, 4, 3, 1 ], [ 6, 1, 5, 2, 3 ], [ 1, 2, 8, 3, 2 ], [ 2, 3, 10, 14, 3 ], [ 1, 3, 4, 2, 6 ], [ 3, 3, 3, 3, 10 ] ],
+                      "slotGameStickyData" : {
+                        "stickyReels" : [ 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4, 5, 5 ],
+                        "stickyPos" : [ 4, 3, 2, 1, 0, 4, 3, 2, 1, 4, 3, 2, 1, 4, 3, 4, 3, 2, 1, 4, 3 ],
+                        "stickyTileIds" : [ 1, 3, 6, 1, 1, 3, 12, 10, 5, 1, 4, 3, 4, 3, 1, 4, 7, 1, 3, 5, 5 ]
+                      },
+                      "stakeMultiplier" : 1.0,
+                      "recursionLevel" : 10,
+                      "payoutData" : [ {
+                        "type" : "contacts",
+                        "winAmount" : 1.0,
+                        "contacts" : [ {
+                          "type" : "contact",
+                          "winAmount" : 1.0,
+                          "contactSize" : 10,
+                          "payoutSymbolId" : 3,
+                          "contactStart" : {
+                            "reelInd" : 0,
+                            "rowInd" : 3
+                          },
+                          "contact1DimPos" : [ 5, 9, 10, 11, 17, 18, 20, 23, 25, 27 ],
+                          "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                          "contact2DimPos" : [ [ 3 ], [ 4 ], [ 3 ], [ 1, 4 ], [ 1 ], [ 0, 1, 2, 3 ] ],
+                          "contact2DimSym" : [ [ 3 ], [ 3 ], [ 3 ], [ 3, 3 ], [ 3 ], [ 3, 3, 3, 3 ] ],
+                          "localMultiplier" : 1.0,
+                          "singularPayout" : 1.0,
+                          "multipliedPayout" : 1.0
+                        } ],
+                        "matchType" : "SCATTERS",
+                        "globalMultiplier" : 1.0
+                      }, {
+                        "type" : "explode_fall",
+                        "winAmount" : 0.0,
+                        "holdReels" : [ 0, 2, 4, 4, 4, 5 ],
+                        "holdPositions" : [ 4, 4, 4, 3, 2, 4 ],
+                        "holdSymbolIds" : [ 1, 2, 6, 2, 4, 10 ],
+                        "explodeReels" : [ 0, 5, 5, 3, 5, 2, 5, 1, 4, 3 ],
+                        "explodePositions" : [ 3, 0, 3, 4, 2, 3, 1, 4, 1, 1 ],
+                        "explodeSymbolIds" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                        "fallReels" : [ 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4 ],
+                        "fallStarts" : [ 2, 1, 0, 3, 2, 1, 0, 2, 1, 0, 3, 2, 0, 0 ],
+                        "fallStops" : [ 3, 2, 1, 4, 3, 2, 1, 3, 2, 1, 4, 3, 2, 1 ],
+                        "fallSymbolIds" : [ 4, 1, 1, 2, 5, 1, 6, 8, 2, 1, 14, 10, 2, 1 ]
+                      }, {
+                        "type" : "slot_game",
+                        "cumulativeWinAmount" : 11.9,
+                        "accumulatedWinAmount" : 9.9,
+                        "winAmount" : 1.2,
+                        "spinNum" : 12,
+                        "totalSpins" : 20,
+                        "reelsSetIndex" : 0,
+                        "reelStopPositions" : [ 50, 37, 25, 18, 7, 33 ],
+                        "gridDim" : [ 6, 5 ],
+                        "grid" : [ [ 2, 2, 2, 1, 1 ], [ 1, 4, 3, 3, 6 ], [ 6, 2, 2, 3, 1 ], [ 5, 3, 3, 3, 3 ], [ 3, 5, 3, 2, 1 ], [ 5, 1, 1, 1, 3 ] ],
+                        "slotGameStickyData" : {
+                          "stickyReels" : [ 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5 ],
+                          "stickyPos" : [ 4, 3, 2, 1, 4, 3, 2, 1, 4, 3, 2, 1, 4, 3, 2, 4, 3, 2, 1, 4 ],
+                          "stickyTileIds" : [ 1, 4, 1, 1, 2, 5, 1, 6, 2, 8, 2, 1, 14, 10, 2, 6, 2, 4, 1, 10 ]
+                        },
+                        "stakeMultiplier" : 1.0,
+                        "recursionLevel" : 11,
+                        "payoutData" : [ {
+                          "type" : "contacts",
+                          "winAmount" : 1.2,
+                          "contacts" : [ {
+                            "type" : "contact",
+                            "winAmount" : 0.2,
+                            "contactSize" : 8,
+                            "payoutSymbolId" : 1,
+                            "contactStart" : {
+                              "reelInd" : 0,
+                              "rowInd" : 3
+                            },
+                            "contact1DimPos" : [ 1, 11, 17, 18, 23, 24, 26, 28 ],
+                            "contact1DimSym" : [ 1, 1, 1, 1, 1, 1, 1, 1 ],
+                            "contact2DimPos" : [ [ 3, 4 ], [ 0 ], [ 4 ], [ ], [ 4 ], [ 1, 2, 3 ] ],
+                            "contact2DimSym" : [ [ 1, 1 ], [ 1 ], [ 1 ], [ ], [ 1 ], [ 1, 1, 1 ] ],
+                            "localMultiplier" : 1.0,
+                            "singularPayout" : 0.2,
+                            "multipliedPayout" : 0.2
+                          }, {
+                            "type" : "contact",
+                            "winAmount" : 1.0,
+                            "contactSize" : 10,
+                            "payoutSymbolId" : 3,
+                            "contactStart" : {
+                              "reelInd" : 1,
+                              "rowInd" : 2
+                            },
+                            "contact1DimPos" : [ 4, 9, 13, 15, 16, 19, 20, 21, 27, 29 ],
+                            "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                            "contact2DimPos" : [ [ ], [ 2, 3 ], [ 3 ], [ 1, 2, 3, 4 ], [ 0, 2 ], [ 4 ] ],
+                            "contact2DimSym" : [ [ ], [ 3, 3 ], [ 3 ], [ 3, 3, 3, 3 ], [ 3, 3 ], [ 3 ] ],
+                            "localMultiplier" : 1.0,
+                            "singularPayout" : 1.0,
+                            "multipliedPayout" : 1.0
+                          } ],
+                          "matchType" : "SCATTERS",
+                          "globalMultiplier" : 1.0
+                        }, {
+                          "type" : "explode_fall",
+                          "winAmount" : 0.0,
+                          "holdReels" : [ 1 ],
+                          "holdPositions" : [ 4 ],
+                          "holdSymbolIds" : [ 6 ],
+                          "explodeReels" : [ 0, 0, 1, 4, 5, 4, 5, 3, 5, 3, 2, 4, 2, 3, 5, 1, 3, 1 ],
+                          "explodePositions" : [ 3, 4, 0, 0, 4, 4, 3, 4, 2, 3, 4, 2, 3, 2, 1, 3, 1, 2 ],
+                          "explodeSymbolIds" : [ 1, 1, 1, 3, 3, 1, 1, 3, 1, 3, 1, 3, 3, 3, 1, 3, 3, 3 ],
+                          "fallReels" : [ 0, 0, 0, 1, 2, 2, 2, 3, 4, 4, 5 ],
+                          "fallStarts" : [ 2, 1, 0, 1, 2, 1, 0, 0, 3, 1, 0 ],
+                          "fallStops" : [ 4, 3, 2, 3, 4, 3, 2, 4, 4, 3, 4 ],
+                          "fallSymbolIds" : [ 2, 2, 2, 4, 2, 2, 6, 5, 2, 5, 5 ]
+                        }, {
+                          "type" : "slot_game",
+                          "cumulativeWinAmount" : 10.7,
+                          "accumulatedWinAmount" : 12.8,
+                          "winAmount" : 2.9,
+                          "spinNum" : 13,
+                          "totalSpins" : 20,
+                          "reelsSetIndex" : 0,
+                          "reelStopPositions" : [ 7, 26, 19, 27, 11, 40 ],
+                          "gridDim" : [ 6, 5 ],
+                          "grid" : [ [ 1, 3, 2, 3, 2 ], [ 3, 3, 1, 3, 3 ], [ 1, 7, 1, 2, 1 ], [ 3, 2, 3, 2, 8 ], [ 1, 3, 1, 3, 2 ], [ 2, 3, 2, 2, 3 ] ],
+                          "slotGameStickyData" : {
+                            "stickyReels" : [ 0, 0, 0, 1, 1, 2, 2, 2, 3, 4, 4, 5 ],
+                            "stickyPos" : [ 4, 3, 2, 4, 3, 4, 3, 2, 4, 4, 3, 4 ],
+                            "stickyTileIds" : [ 2, 2, 2, 6, 4, 2, 2, 6, 5, 2, 5, 5 ]
+                          },
+                          "stakeMultiplier" : 1.0,
+                          "recursionLevel" : 12,
+                          "payoutData" : [ {
+                            "type" : "contacts",
+                            "winAmount" : 2.9,
+                            "contacts" : [ {
+                              "type" : "contact",
+                              "winAmount" : 0.4,
+                              "contactSize" : 9,
+                              "payoutSymbolId" : 2,
+                              "contactStart" : {
+                                "reelInd" : 0,
+                                "rowInd" : 2
+                              },
+                              "contact1DimPos" : [ 5, 9, 12, 17, 20, 21, 23, 24, 28 ],
+                              "contact1DimSym" : [ 2, 2, 2, 2, 2, 2, 2, 2, 2 ],
+                              "contact2DimPos" : [ [ 2, 4 ], [ ], [ 3 ], [ 1, 3 ], [ 4 ], [ 0, 2, 3 ] ],
+                              "contact2DimSym" : [ [ 2, 2 ], [ ], [ 2 ], [ 2, 2 ], [ 2 ], [ 2, 2, 2 ] ],
+                              "localMultiplier" : 1.0,
+                              "singularPayout" : 0.4,
+                              "multipliedPayout" : 0.4
+                            }, {
+                              "type" : "contact",
+                              "winAmount" : 2.5,
+                              "contactSize" : 12,
+                              "payoutSymbolId" : 3,
+                              "contactStart" : {
+                                "reelInd" : 0,
+                                "rowInd" : 1
+                              },
+                              "contact1DimPos" : [ 1, 3, 6, 7, 10, 11, 15, 18, 19, 22, 25, 29 ],
+                              "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                              "contact2DimPos" : [ [ 1, 3 ], [ 0, 1, 3, 4 ], [ ], [ 0, 2 ], [ 1, 3 ], [ 1, 4 ] ],
+                              "contact2DimSym" : [ [ 3, 3 ], [ 3, 3, 3, 3 ], [ ], [ 3, 3 ], [ 3, 3 ], [ 3, 3 ] ],
+                              "localMultiplier" : 1.0,
+                              "singularPayout" : 2.5,
+                              "multipliedPayout" : 2.5
+                            } ],
+                            "matchType" : "SCATTERS",
+                            "globalMultiplier" : 1.0
+                          }, {
+                            "type" : "explode_fall",
+                            "winAmount" : 0.0,
+                            "holdReels" : [ 2, 3 ],
+                            "holdPositions" : [ 4, 4 ],
+                            "holdSymbolIds" : [ 1, 8 ],
+                            "explodeReels" : [ 0, 0, 5, 0, 0, 1, 3, 5, 4, 5, 4, 5, 3, 2, 3, 5, 1, 4, 3, 1, 1 ],
+                            "explodePositions" : [ 2, 4, 0, 1, 3, 0, 0, 4, 4, 3, 3, 2, 3, 3, 2, 1, 4, 1, 1, 3, 1 ],
+                            "explodeSymbolIds" : [ 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 3, 2, 2, 2, 3, 3, 3, 3, 2, 3, 3 ],
+                            "fallReels" : [ 0, 1, 2, 2, 2, 4, 4 ],
+                            "fallStarts" : [ 0, 2, 2, 1, 0, 2, 0 ],
+                            "fallStops" : [ 4, 4, 3, 2, 1, 4, 3 ],
+                            "fallSymbolIds" : [ 1, 1, 1, 7, 1, 1, 1 ]
+                          }, {
+                            "type" : "slot_game",
+                            "cumulativeWinAmount" : 7.8,
+                            "accumulatedWinAmount" : 15.3,
+                            "winAmount" : 2.5,
+                            "spinNum" : 14,
+                            "totalSpins" : 20,
+                            "reelsSetIndex" : 0,
+                            "reelStopPositions" : [ 17, 25, 0, 50, 41, 5 ],
+                            "gridDim" : [ 6, 5 ],
+                            "grid" : [ [ 2, 3, 1, 5, 2 ], [ 1, 3, 3, 1, 3 ], [ 3, 2, 3, 3, 1 ], [ 3, 3, 2, 1, 2 ], [ 1, 3, 4, 2, 6 ], [ 1, 4, 3, 3, 6 ] ],
+                            "slotGameStickyData" : {
+                              "stickyReels" : [ 0, 1, 2, 2, 2, 2, 3, 4, 4 ],
+                              "stickyPos" : [ 4, 4, 4, 3, 2, 1, 4, 4, 3 ],
+                              "stickyTileIds" : [ 1, 1, 1, 1, 7, 1, 8, 1, 1 ]
+                            },
+                            "stakeMultiplier" : 1.0,
+                            "recursionLevel" : 13,
+                            "payoutData" : [ {
+                              "type" : "contacts",
+                              "winAmount" : 2.5,
+                              "contacts" : [ {
+                                "type" : "contact",
+                                "winAmount" : 2.5,
+                                "contactSize" : 12,
+                                "payoutSymbolId" : 3,
+                                "contactStart" : {
+                                  "reelInd" : 0,
+                                  "rowInd" : 1
+                                },
+                                "contact1DimPos" : [ 2, 3, 6, 7, 9, 10, 13, 14, 17, 20, 23, 25 ],
+                                "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                                "contact2DimPos" : [ [ 1 ], [ 1, 2, 4 ], [ 0, 2, 3 ], [ 0, 1 ], [ 1 ], [ 2, 3 ] ],
+                                "contact2DimSym" : [ [ 3 ], [ 3, 3, 3 ], [ 3, 3, 3 ], [ 3, 3 ], [ 3 ], [ 3, 3 ] ],
+                                "localMultiplier" : 1.0,
+                                "singularPayout" : 2.5,
+                                "multipliedPayout" : 2.5
+                              } ],
+                              "matchType" : "SCATTERS",
+                              "globalMultiplier" : 1.0
+                            }, {
+                              "type" : "explode_fall",
+                              "winAmount" : 0.0,
+                              "holdReels" : [ 0, 0, 0, 2, 3, 3, 3, 4, 4, 4, 5 ],
+                              "holdPositions" : [ 4, 3, 2, 4, 4, 3, 2, 4, 3, 2, 4 ],
+                              "holdSymbolIds" : [ 2, 5, 1, 1, 2, 1, 2, 6, 2, 4, 6 ],
+                              "explodeReels" : [ 0, 2, 3, 5, 5, 2, 1, 2, 4, 3, 1, 1 ],
+                              "explodePositions" : [ 1, 0, 0, 3, 2, 3, 4, 2, 1, 1, 2, 1 ],
+                              "explodeSymbolIds" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                              "fallReels" : [ 0, 1, 1, 2, 4, 5, 5 ],
+                              "fallStarts" : [ 0, 3, 0, 1, 0, 1, 0 ],
+                              "fallStops" : [ 1, 4, 3, 3, 1, 3, 2 ],
+                              "fallSymbolIds" : [ 2, 1, 1, 2, 1, 4, 1 ]
+                            }, {
+                              "type" : "slot_game",
+                              "cumulativeWinAmount" : 5.3,
+                              "accumulatedWinAmount" : 16.3,
+                              "winAmount" : 1.0,
+                              "spinNum" : 15,
+                              "totalSpins" : 20,
+                              "reelsSetIndex" : 0,
+                              "reelStopPositions" : [ 7, 31, 7, 6, 12, 30 ],
+                              "gridDim" : [ 6, 5 ],
+                              "grid" : [ [ 1, 3, 2, 3, 2 ], [ 1, 2, 3, 6, 3 ], [ 3, 2, 3, 4, 3 ], [ 4, 1, 7, 6, 2 ], [ 3, 1, 3, 2, 4 ], [ 6, 3, 3, 5, 1 ] ],
+                              "slotGameStickyData" : {
+                                "stickyReels" : [ 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5 ],
+                                "stickyPos" : [ 4, 3, 2, 1, 4, 3, 4, 3, 4, 3, 2, 4, 3, 2, 1, 4, 3, 2 ],
+                                "stickyTileIds" : [ 2, 5, 1, 2, 1, 1, 1, 2, 2, 1, 2, 6, 2, 4, 1, 6, 4, 1 ]
+                              },
+                              "stakeMultiplier" : 1.0,
+                              "recursionLevel" : 14,
+                              "payoutData" : [ {
+                                "type" : "contacts",
+                                "winAmount" : 1.0,
+                                "contacts" : [ {
+                                  "type" : "contact",
+                                  "winAmount" : 1.0,
+                                  "contactSize" : 11,
+                                  "payoutSymbolId" : 3,
+                                  "contactStart" : {
+                                    "reelInd" : 0,
+                                    "rowInd" : 1
+                                  },
+                                  "contact1DimPos" : [ 2, 4, 6, 11, 13, 14, 16, 17, 18, 25, 26 ],
+                                  "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                                  "contact2DimPos" : [ [ 1, 3 ], [ 2, 4 ], [ 0, 2, 4 ], [ ], [ 0, 2 ], [ 1, 2 ] ],
+                                  "contact2DimSym" : [ [ 3, 3 ], [ 3, 3 ], [ 3, 3, 3 ], [ ], [ 3, 3 ], [ 3, 3 ] ],
+                                  "localMultiplier" : 1.0,
+                                  "singularPayout" : 1.0,
+                                  "multipliedPayout" : 1.0
+                                } ],
+                                "matchType" : "SCATTERS",
+                                "globalMultiplier" : 1.0
+                              }, {
+                                "type" : "explode_fall",
+                                "winAmount" : 0.0,
+                                "holdReels" : [ 0, 3, 3, 3, 3, 3, 4, 4, 5, 5 ],
+                                "holdPositions" : [ 4, 4, 3, 2, 1, 0, 4, 3, 4, 3 ],
+                                "holdSymbolIds" : [ 2, 2, 6, 7, 1, 4, 4, 2, 1, 5 ],
+                                "explodeReels" : [ 0, 0, 2, 4, 5, 2, 4, 5, 1, 2, 1 ],
+                                "explodePositions" : [ 1, 3, 0, 0, 2, 4, 2, 1, 4, 2, 2 ],
+                                "explodeSymbolIds" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                                "fallReels" : [ 0, 0, 1, 1, 1, 2, 2, 4, 5 ],
+                                "fallStarts" : [ 2, 0, 3, 1, 0, 3, 1, 1, 0 ],
+                                "fallStops" : [ 3, 2, 4, 3, 2, 4, 3, 2, 2 ],
+                                "fallSymbolIds" : [ 2, 1, 6, 2, 1, 4, 2, 1, 6 ]
+                              }, {
+                                "type" : "slot_game",
+                                "cumulativeWinAmount" : 4.3,
+                                "accumulatedWinAmount" : 17.2,
+                                "winAmount" : 0.9,
+                                "spinNum" : 16,
+                                "totalSpins" : 20,
+                                "reelsSetIndex" : 0,
+                                "reelStopPositions" : [ 28, 37, 22, 16, 26, 36 ],
+                                "gridDim" : [ 6, 5 ],
+                                "grid" : [ [ 2, 5, 6, 3, 3 ], [ 1, 4, 3, 3, 6 ], [ 2, 1, 6, 6, 2 ], [ 6, 3, 5, 3, 3 ], [ 3, 2, 2, 1, 2 ], [ 1, 3, 1, 2, 2 ] ],
+                                "slotGameStickyData" : {
+                                  "stickyReels" : [ 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5 ],
+                                  "stickyPos" : [ 4, 3, 2, 4, 3, 2, 4, 3, 4, 3, 2, 1, 0, 4, 3, 2, 4, 3, 2 ],
+                                  "stickyTileIds" : [ 2, 2, 1, 6, 2, 1, 4, 2, 2, 6, 7, 1, 4, 4, 2, 1, 1, 5, 6 ]
+                                },
+                                "stakeMultiplier" : 1.0,
+                                "recursionLevel" : 15,
+                                "payoutData" : [ {
+                                  "type" : "contacts",
+                                  "winAmount" : 0.9,
+                                  "contacts" : [ {
+                                    "type" : "contact",
+                                    "winAmount" : 0.4,
+                                    "contactSize" : 8,
+                                    "payoutSymbolId" : 2,
+                                    "contactStart" : {
+                                      "reelInd" : 0,
+                                      "rowInd" : 0
+                                    },
+                                    "contact1DimPos" : [ 0, 2, 10, 16, 23, 26, 28, 29 ],
+                                    "contact1DimSym" : [ 2, 2, 2, 2, 2, 2, 2, 2 ],
+                                    "contact2DimPos" : [ [ 0 ], [ ], [ 0, 4 ], [ ], [ 1, 2, 4 ], [ 3, 4 ] ],
+                                    "contact2DimSym" : [ [ 2 ], [ ], [ 2, 2 ], [ ], [ 2, 2, 2 ], [ 2, 2 ] ],
+                                    "localMultiplier" : 1.0,
+                                    "singularPayout" : 0.4,
+                                    "multipliedPayout" : 0.4
+                                  }, {
+                                    "type" : "contact",
+                                    "winAmount" : 0.5,
+                                    "contactSize" : 9,
+                                    "payoutSymbolId" : 3,
+                                    "contactStart" : {
+                                      "reelInd" : 0,
+                                      "rowInd" : 3
+                                    },
+                                    "contact1DimPos" : [ 4, 9, 11, 13, 18, 19, 21, 24, 27 ],
+                                    "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                                    "contact2DimPos" : [ [ 3, 4 ], [ 2, 3 ], [ ], [ 1, 3, 4 ], [ 0 ], [ 1 ] ],
+                                    "contact2DimSym" : [ [ 3, 3 ], [ 3, 3 ], [ ], [ 3, 3, 3 ], [ 3 ], [ 3 ] ],
+                                    "localMultiplier" : 1.0,
+                                    "singularPayout" : 0.5,
+                                    "multipliedPayout" : 0.5
+                                  } ],
+                                  "matchType" : "SCATTERS",
+                                  "globalMultiplier" : 1.0
+                                }, {
+                                  "type" : "explode_fall",
+                                  "winAmount" : 0.0,
+                                  "holdReels" : [ 1 ],
+                                  "holdPositions" : [ 4 ],
+                                  "holdSymbolIds" : [ 6 ],
+                                  "explodeReels" : [ 0, 2, 0, 0, 4, 5, 4, 5, 3, 3, 2, 4, 5, 4, 1, 3, 1 ],
+                                  "explodePositions" : [ 0, 0, 3, 4, 0, 4, 4, 3, 4, 3, 4, 2, 1, 1, 3, 1, 2 ],
+                                  "explodeSymbolIds" : [ 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 2, 3, 3, 3 ],
+                                  "fallReels" : [ 0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 5, 5 ],
+                                  "fallStarts" : [ 2, 1, 1, 0, 3, 2, 1, 2, 0, 3, 2, 0 ],
+                                  "fallStops" : [ 4, 3, 3, 2, 4, 3, 2, 4, 3, 4, 4, 3 ],
+                                  "fallSymbolIds" : [ 6, 5, 4, 1, 6, 6, 1, 5, 6, 1, 1, 1 ]
+                                }, {
+                                  "type" : "slot_game",
+                                  "cumulativeWinAmount" : 3.4,
+                                  "accumulatedWinAmount" : 17.8,
+                                  "winAmount" : 0.6,
+                                  "spinNum" : 17,
+                                  "totalSpins" : 20,
+                                  "reelsSetIndex" : 0,
+                                  "reelStopPositions" : [ 35, 8, 41, 21, 9, 17 ],
+                                  "gridDim" : [ 6, 5 ],
+                                  "grid" : [ [ 8, 6, 1, 3, 3 ], [ 1, 8, 7, 6, 1 ], [ 2, 2, 2, 1, 1 ], [ 3, 3, 2, 2, 2 ], [ 3, 2, 1, 3, 1 ], [ 5, 2, 2, 1, 8 ] ],
+                                  "slotGameStickyData" : {
+                                    "stickyReels" : [ 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 5, 5 ],
+                                    "stickyPos" : [ 4, 3, 4, 3, 2, 4, 3, 2, 4, 3, 4, 4, 3 ],
+                                    "stickyTileIds" : [ 6, 5, 6, 4, 1, 6, 6, 1, 5, 6, 1, 1, 1 ]
+                                  },
+                                  "stakeMultiplier" : 1.0,
+                                  "recursionLevel" : 16,
+                                  "payoutData" : [ {
+                                    "type" : "contacts",
+                                    "winAmount" : 0.6,
+                                    "contacts" : [ {
+                                      "type" : "contact",
+                                      "winAmount" : 0.2,
+                                      "contactSize" : 8,
+                                      "payoutSymbolId" : 1,
+                                      "contactStart" : {
+                                        "reelInd" : 0,
+                                        "rowInd" : 2
+                                      },
+                                      "contact1DimPos" : [ 1, 12, 16, 20, 23, 25, 26, 28 ],
+                                      "contact1DimSym" : [ 1, 1, 1, 1, 1, 1, 1, 1 ],
+                                      "contact2DimPos" : [ [ 2 ], [ 0, 4 ], [ 3, 4 ], [ ], [ 2, 4 ], [ 3 ] ],
+                                      "contact2DimSym" : [ [ 1 ], [ 1, 1 ], [ 1, 1 ], [ ], [ 1, 1 ], [ 1 ] ],
+                                      "localMultiplier" : 1.0,
+                                      "singularPayout" : 0.2,
+                                      "multipliedPayout" : 0.2
+                                    }, {
+                                      "type" : "contact",
+                                      "winAmount" : 0.4,
+                                      "contactSize" : 9,
+                                      "payoutSymbolId" : 2,
+                                      "contactStart" : {
+                                        "reelInd" : 2,
+                                        "rowInd" : 0
+                                      },
+                                      "contact1DimPos" : [ 2, 8, 10, 11, 14, 15, 17, 21, 27 ],
+                                      "contact1DimSym" : [ 2, 2, 2, 2, 2, 2, 2, 2, 2 ],
+                                      "contact2DimPos" : [ [ ], [ ], [ 0, 1, 2 ], [ 2, 3, 4 ], [ 1 ], [ 1, 2 ] ],
+                                      "contact2DimSym" : [ [ ], [ ], [ 2, 2, 2 ], [ 2, 2, 2 ], [ 2 ], [ 2, 2 ] ],
+                                      "localMultiplier" : 1.0,
+                                      "singularPayout" : 0.4,
+                                      "multipliedPayout" : 0.4
+                                    } ],
+                                    "matchType" : "SCATTERS",
+                                    "globalMultiplier" : 1.0
+                                  }, {
+                                    "type" : "explode_fall",
+                                    "winAmount" : 0.0,
+                                    "holdReels" : [ 0, 0, 5 ],
+                                    "holdPositions" : [ 4, 3, 4 ],
+                                    "holdSymbolIds" : [ 3, 3, 8 ],
+                                    "explodeReels" : [ 0, 1, 2, 4, 5, 3, 5, 3, 2, 4, 2, 3, 5, 1, 2, 4, 2 ],
+                                    "explodePositions" : [ 2, 0, 0, 4, 3, 4, 2, 3, 4, 2, 3, 2, 1, 4, 2, 1, 1 ],
+                                    "explodeSymbolIds" : [ 1, 1, 2, 1, 1, 2, 2, 2, 1, 1, 1, 2, 2, 1, 2, 2, 2 ],
+                                    "fallReels" : [ 0, 0, 1, 1, 1, 3, 3, 4, 4, 5 ],
+                                    "fallStarts" : [ 1, 0, 3, 2, 1, 1, 0, 3, 0, 0 ],
+                                    "fallStops" : [ 2, 1, 4, 3, 2, 4, 3, 4, 3, 3 ],
+                                    "fallSymbolIds" : [ 6, 8, 6, 7, 8, 3, 3, 3, 3, 5 ]
+                                  }, {
+                                    "type" : "slot_game",
+                                    "cumulativeWinAmount" : 2.8,
+                                    "accumulatedWinAmount" : 19.6,
+                                    "winAmount" : 1.8,
+                                    "spinNum" : 18,
+                                    "totalSpins" : 20,
+                                    "reelsSetIndex" : 0,
+                                    "reelStopPositions" : [ 35, 1, 43, 17, 27, 42 ],
+                                    "gridDim" : [ 6, 5 ],
+                                    "grid" : [ [ 8, 6, 1, 3, 3 ], [ 3, 2, 2, 2, 2 ], [ 2, 1, 1, 5, 3 ], [ 3, 5, 3, 3, 3 ], [ 2, 2, 1, 2, 2 ], [ 2, 2, 3, 3, 3 ] ],
+                                    "slotGameStickyData" : {
+                                      "stickyReels" : [ 0, 0, 0, 0, 1, 1, 1, 3, 3, 4, 4, 5, 5 ],
+                                      "stickyPos" : [ 4, 3, 2, 1, 4, 3, 2, 4, 3, 4, 3, 4, 3 ],
+                                      "stickyTileIds" : [ 3, 3, 6, 8, 6, 7, 8, 3, 3, 3, 3, 8, 5 ]
+                                    },
+                                    "stakeMultiplier" : 1.0,
+                                    "recursionLevel" : 17,
+                                    "payoutData" : [ {
+                                      "type" : "contacts",
+                                      "winAmount" : 1.8,
+                                      "contacts" : [ {
+                                        "type" : "contact",
+                                        "winAmount" : 0.8,
+                                        "contactSize" : 11,
+                                        "payoutSymbolId" : 2,
+                                        "contactStart" : {
+                                          "reelInd" : 1,
+                                          "rowInd" : 1
+                                        },
+                                        "contact1DimPos" : [ 2, 4, 5, 7, 10, 11, 13, 19, 22, 25, 28 ],
+                                        "contact1DimSym" : [ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 ],
+                                        "contact2DimPos" : [ [ ], [ 1, 2, 3, 4 ], [ 0 ], [ ], [ 0, 1, 3, 4 ], [ 0, 1 ] ],
+                                        "contact2DimSym" : [ [ ], [ 2, 2, 2, 2 ], [ 2 ], [ ], [ 2, 2, 2, 2 ], [ 2, 2 ] ],
+                                        "localMultiplier" : 1.0,
+                                        "singularPayout" : 0.8,
+                                        "multipliedPayout" : 0.8
+                                      }, {
+                                        "type" : "contact",
+                                        "winAmount" : 1.0,
+                                        "contactSize" : 11,
+                                        "payoutSymbolId" : 3,
+                                        "contactStart" : {
+                                          "reelInd" : 0,
+                                          "rowInd" : 3
+                                        },
+                                        "contact1DimPos" : [ 1, 3, 15, 17, 18, 21, 23, 24, 26, 27, 29 ],
+                                        "contact1DimSym" : [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ],
+                                        "contact2DimPos" : [ [ 3, 4 ], [ 0 ], [ 4 ], [ 0, 2, 3, 4 ], [ ], [ 2, 3, 4 ] ],
+                                        "contact2DimSym" : [ [ 3, 3 ], [ 3 ], [ 3 ], [ 3, 3, 3, 3 ], [ ], [ 3, 3, 3 ] ],
+                                        "localMultiplier" : 1.0,
+                                        "singularPayout" : 1.0,
+                                        "multipliedPayout" : 1.0
+                                      } ],
+                                      "matchType" : "SCATTERS",
+                                      "globalMultiplier" : 1.0
+                                    }, {
+                                      "type" : "explode_fall",
+                                      "winAmount" : 0.0,
+                                      "holdReels" : [ ],
+                                      "holdPositions" : [ ],
+                                      "holdSymbolIds" : [ ],
+                                      "explodeReels" : [ 2, 4, 5, 0, 0, 1, 3, 5, 4, 5, 4, 3, 5, 3, 2, 3, 5, 1, 4, 1, 1, 1 ],
+                                      "explodePositions" : [ 0, 0, 0, 3, 4, 0, 0, 4, 4, 3, 3, 4, 2, 3, 4, 2, 1, 4, 1, 3, 2, 1 ],
+                                      "explodeSymbolIds" : [ 2, 2, 2, 3, 3, 3, 3, 3, 2, 3, 2, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2 ],
+                                      "fallReels" : [ 0, 0, 0, 2, 2, 2, 3, 4 ],
+                                      "fallStarts" : [ 2, 1, 0, 3, 2, 1, 1, 2 ],
+                                      "fallStops" : [ 4, 3, 2, 4, 3, 2, 4, 4 ],
+                                      "fallSymbolIds" : [ 1, 6, 8, 5, 1, 1, 5, 1 ]
+                                    }, {
+                                      "type" : "slot_game",
+                                      "cumulativeWinAmount" : 1.0,
+                                      "accumulatedWinAmount" : 20.6,
+                                      "winAmount" : 1.0,
+                                      "spinNum" : 19,
+                                      "totalSpins" : 20,
+                                      "reelsSetIndex" : 0,
+                                      "reelStopPositions" : [ 0, 13, 39, 35, 50, 20 ],
+                                      "gridDim" : [ 6, 5 ],
+                                      "grid" : [ [ 2, 2, 2, 1, 1 ], [ 3, 5, 2, 1, 2 ], [ 5, 1, 2, 2, 2 ], [ 5, 3, 2, 1, 1 ], [ 3, 1, 7, 2, 4 ], [ 1, 8, 3, 4, 1 ] ],
+                                      "slotGameStickyData" : {
+                                        "stickyReels" : [ 0, 0, 0, 2, 2, 2, 3, 4 ],
+                                        "stickyPos" : [ 4, 3, 2, 4, 3, 2, 4, 4 ],
+                                        "stickyTileIds" : [ 1, 6, 8, 5, 1, 1, 5, 1 ]
+                                      },
+                                      "stakeMultiplier" : 1.0,
+                                      "recursionLevel" : 18,
+                                      "payoutData" : [ {
+                                        "type" : "contacts",
+                                        "winAmount" : 1.0,
+                                        "contacts" : [ {
+                                          "type" : "contact",
+                                          "winAmount" : 0.2,
+                                          "contactSize" : 9,
+                                          "payoutSymbolId" : 1,
+                                          "contactStart" : {
+                                            "reelInd" : 0,
+                                            "rowInd" : 3
+                                          },
+                                          "contact1DimPos" : [ 5, 8, 10, 18, 19, 21, 24, 27, 29 ],
+                                          "contact1DimSym" : [ 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+                                          "contact2DimPos" : [ [ 3, 4 ], [ 3 ], [ 1 ], [ 3, 4 ], [ 1 ], [ 0, 4 ] ],
+                                          "contact2DimSym" : [ [ 1, 1 ], [ 1 ], [ 1 ], [ 1, 1 ], [ 1 ], [ 1, 1 ] ],
+                                          "localMultiplier" : 1.0,
+                                          "singularPayout" : 0.2,
+                                          "multipliedPayout" : 0.2
+                                        }, {
+                                          "type" : "contact",
+                                          "winAmount" : 0.8,
+                                          "contactSize" : 10,
+                                          "payoutSymbolId" : 2,
+                                          "contactStart" : {
+                                            "reelInd" : 0,
+                                            "rowInd" : 0
+                                          },
+                                          "contact1DimPos" : [ 0, 6, 12, 13, 14, 15, 20, 22, 25, 26 ],
+                                          "contact1DimSym" : [ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 ],
+                                          "contact2DimPos" : [ [ 0, 1, 2 ], [ 2, 4 ], [ 2, 3, 4 ], [ 2 ], [ 3 ], [ ] ],
+                                          "contact2DimSym" : [ [ 2, 2, 2 ], [ 2, 2 ], [ 2, 2, 2 ], [ 2 ], [ 2 ], [ ] ],
+                                          "localMultiplier" : 1.0,
+                                          "singularPayout" : 0.8,
+                                          "multipliedPayout" : 0.8
+                                        } ],
+                                        "matchType" : "SCATTERS",
+                                        "globalMultiplier" : 1.0
+                                      }, {
+                                        "type" : "explode_fall",
+                                        "winAmount" : 0.0,
+                                        "holdReels" : [ 4 ],
+                                        "holdPositions" : [ 4 ],
+                                        "holdSymbolIds" : [ 4 ],
+                                        "explodeReels" : [ 0, 0, 5, 0, 0, 0, 5, 3, 4, 3, 2, 2, 3, 4, 1, 2, 1, 2, 1 ],
+                                        "explodePositions" : [ 3, 4, 0, 0, 1, 2, 4, 4, 3, 3, 4, 3, 2, 1, 4, 2, 3, 1, 2 ],
+                                        "explodeSymbolIds" : [ 1, 1, 1, 2, 2, 2, 1, 1, 2, 1, 2, 2, 2, 1, 2, 2, 1, 1, 2 ],
+                                        "fallReels" : [ 1, 1, 2, 3, 3, 4, 4, 5, 5, 5 ],
+                                        "fallStarts" : [ 1, 0, 0, 1, 0, 2, 0, 3, 2, 1 ],
+                                        "fallStops" : [ 4, 3, 4, 4, 3, 3, 2, 4, 3, 2 ],
+                                        "fallSymbolIds" : [ 5, 3, 5, 3, 5, 7, 3, 4, 3, 8 ]
+                                      }, {
+                                        "type" : "slot_game",
+                                        "cumulativeWinAmount" : 0.0,
+                                        "accumulatedWinAmount" : 20.6,
+                                        "winAmount" : 0.0,
+                                        "spinNum" : 20,
+                                        "totalSpins" : 20,
+                                        "reelsSetIndex" : 0,
+                                        "reelStopPositions" : [ 21, 21, 45, 46, 34, 46 ],
+                                        "gridDim" : [ 6, 5 ],
+                                        "grid" : [ [ 2, 3, 7, 4, 3 ], [ 2, 1, 4, 1, 1 ], [ 1, 5, 3, 10, 13 ], [ 2, 3, 10, 14, 3 ], [ 1, 2, 8, 1, 6 ], [ 3, 3, 10, 12, 4 ] ],
+                                        "slotGameStickyData" : {
+                                          "stickyReels" : [ 1, 1, 2, 3, 3, 4, 4, 4, 5, 5, 5 ],
+                                          "stickyPos" : [ 4, 3, 4, 4, 3, 4, 3, 2, 4, 3, 2 ],
+                                          "stickyTileIds" : [ 5, 3, 5, 3, 5, 4, 7, 3, 4, 3, 8 ]
+                                        },
+                                        "stakeMultiplier" : 1.0,
+                                        "recursionLevel" : 19,
+                                        "payoutData" : [ ]
+                                      } ]
+                                    } ]
+                                  } ]
+                                } ]
+                              } ]
+                            } ]
+                          } ]
+                        } ]
+                      } ]
+                    } ]
+                  } ]
+                } ]
+              } ]
+            } ]
+          } ]
+        } ]
+      } ]
+    } ]
+  } ]
+}
