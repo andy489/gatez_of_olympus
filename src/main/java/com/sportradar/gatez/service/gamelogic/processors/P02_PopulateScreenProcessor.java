@@ -39,6 +39,9 @@ public class P02_PopulateScreenProcessor implements SlotSpinProcessor {
                 int currReelSize = currentReels.get(i).size();
 
                 for (int j = 0; j < rowsNum; j++) {
+                    if (recursionLevel > 0 && parentStickyData.findSticky(i, j) >= 0) {
+                        continue;
+                    }
                     currReel.set(j, currentReels.get(i).get(fit(j + currReelStopPos, currReelSize)));
                 }
 

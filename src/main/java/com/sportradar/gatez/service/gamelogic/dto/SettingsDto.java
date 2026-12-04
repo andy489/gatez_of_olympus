@@ -19,9 +19,9 @@ import java.util.TreeMap;
 @Getter
 @Setter
 @Accessors(chain = true)
-@JsonPropertyOrder({"gameName", "slotId", "version", "metadata", "gridDim", "tileIds",
+@JsonPropertyOrder({"gameName", "slotId", "version", "gridDim", "tileIds",
         "tileNames", "payTableType", "payTable", "strategy", "avalancheMode", "multiplierAggregation",
-        "allowedBetSizes", "minMatch", "reelSets",
+        "allowedBetSizes", "minMatch", "settingsReelSetIndex", "settingsStopPositions", "reelSets",
 })
 public class SettingsDto implements Serializable {
 
@@ -31,7 +31,6 @@ public class SettingsDto implements Serializable {
     protected String gameName;
     protected Integer slotId;
     protected Integer version;
-    protected Map<String, String> metadata;
     protected List<Integer> gridDim;
     protected Map<String, List<Integer>> tileIds;
     protected Map<Integer, String> tileNames;
@@ -43,4 +42,6 @@ public class SettingsDto implements Serializable {
     protected MultiplierAggregation multiplierAggregation;
     protected List<Double> allowedBetSizes;
     protected Integer minMatch;
+    protected Integer settingsReelSetIndex;
+    protected List<Integer> settingsStopPositions;
 }

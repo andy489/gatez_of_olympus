@@ -37,27 +37,27 @@ public class GatezOfOlympusSlotGame extends SlotContext {
         P02_PopulateScreenProcessor p02 = new P02_PopulateScreenProcessor()
                 .setAvalancheMode(avalancheMode);
 
-        P04_ScatterPayoutStrategyProcessor p04 = new P04_ScatterPayoutStrategyProcessor()
+        P03_ScatterPayoutStrategyProcessor p03 = new P03_ScatterPayoutStrategyProcessor()
                 .setPayouts(payTable)
                 .setStrategy(strategy)
                 .setMinMatch(minMatch)
                 .setExcludeMatchSymbols(new ArrayList<>());
 
-        P05_AvalancheReactorProcessor p05 = new P05_AvalancheReactorProcessor()
+        P04_AvalancheReactorProcessor p04 = new P04_AvalancheReactorProcessor()
                 .setReelSetIndexes(reelSetIndexes)
                 .setReelSetChances(reelSetChances)
                 .setAvalancheMode(avalancheMode);
 
-        P06_SlotSumPayoutsProcessor p06 = new P06_SlotSumPayoutsProcessor();
+        P05_SlotSumPayoutsProcessor p05 = new P05_SlotSumPayoutsProcessor();
 
-        P07_PropertiesAdjustmentsProcessor p07 = new P07_PropertiesAdjustmentsProcessor();
+        P06_PropertiesAdjustmentsProcessor p06 = new P06_PropertiesAdjustmentsProcessor();
 
         spinProcessors.add(p01);
         spinProcessors.add(p02);
+        spinProcessors.add(p03);
         spinProcessors.add(p04);
         spinProcessors.add(p05);
         spinProcessors.add(p06);
-        spinProcessors.add(p07);
     }
 
     public static GatezOfOlympusSlotGame createWithRNG(RNG rng, SlotContext baseConfig) {

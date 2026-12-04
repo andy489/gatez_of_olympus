@@ -5,6 +5,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.util.List;
 import java.util.PriorityQueue;
 
 import static java.lang.Math.sqrt;
@@ -122,6 +123,26 @@ public class RunningStat {
 
     public double standardDeviation() {
         return sqrt(variance());
+    }
+
+    private static final List<Double> VOLATILITY_RANK =
+            List.of(0.0, 5.0, 7.0, 9.0, 17.0, Double.POSITIVE_INFINITY);
+
+    public int volatilityIndex() {
+        double stdDev = standardDeviation();
+        int rank = 0;
+        while (rank < VOLATILITY_RANK.size() && stdDev > VOLATILITY_RANK.get(rank)) {
+            rank++;
+        }
+        return rank;
+    }
+
+    private static final List<String> VOLATILITY_LABELS =
+            List.of("Very Low", "Low", "Medium", "High", "Very High", "Extreme");
+
+    public String volatilityLabel() {
+        int rank = volatilityIndex();
+        return VOLATILITY_LABELS.get(Math.min(rank, VOLATILITY_LABELS.size() - 1));
     }
 
     public double hitRate() {

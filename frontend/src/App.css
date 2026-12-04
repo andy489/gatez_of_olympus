@@ -10,9 +10,9 @@
   --accent: #e8323c;
   --accent-hover: #ff4a53;
   --accent-dim: rgba(232,50,60,.12);
-  --text: #dde1ec;
-  --muted: #767b90;
-  --muted2: #555a6d;
+  --text: #eceff5;
+  --muted: #9ca2b8;
+  --muted2: #757b90;
   --win: #3ecf8e;
   --win-dim: rgba(62,207,142,.1);
   --gold: #f5c842;
@@ -27,7 +27,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -61,7 +61,7 @@ body {
 .app-header h1 .subtitle {
   font-weight: 400;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   margin-left: 2px;
 }
 
@@ -115,15 +115,15 @@ body {
   flex-direction: column;
   gap: 5px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: .07em;
+  letter-spacing: .05em;
 }
 
 .controls label small {
   text-transform: none;
   letter-spacing: 0;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted2);
 }
 
@@ -175,7 +175,7 @@ body {
   background: var(--win-dim);
   border: 1px solid rgba(62,207,142,.25);
   border-radius: var(--radius-lg);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -217,26 +217,28 @@ body {
   background: var(--accent);
   color: #fff;
   border-radius: 4px;
-  padding: 2px 9px;
-  font-size: 10px;
+  padding: 3px 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
 
-.spin-num { color: var(--muted); font-size: 11px; }
+.spin-num { color: var(--muted); font-size: 13px; }
 
-.win-label { color: var(--muted); font-size: 11px; }
+.win-label { color: var(--muted); font-size: 13px; }
 .win-label strong { color: var(--win); font-weight: 700; }
-.win-label.total strong { color: var(--gold); font-size: 12px; }
+.win-label.total strong { color: var(--gold); font-size: 15px; }
 
 .chevron { margin-left: auto; color: var(--muted2); font-size: 10px; }
 
 .card-body { padding: 14px; border-top: 1px solid var(--border); }
 
 .meta-row {
-  color: var(--muted);
-  font-size: 11px;
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  font-weight: 600;
   margin: 6px 0 10px;
 }
 
@@ -291,15 +293,15 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 5px;
   background: var(--surface2);
   border: 1px solid var(--border2);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   cursor: default;
-  color: var(--muted);
+  color: var(--text);
 }
 
 .sym[title*="Gem"]     { border-color: #3b82f6; color: #93c5fd; background: rgba(59,130,246,.07); }
@@ -310,7 +312,19 @@ body {
 .sym[title="Zeus"]     { border-color: var(--accent); color: #fca5a5; background: rgba(232,50,60,.1); }
 .sym[title*="Sphere Multiplier"] { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,.08); }
 
-.grid-legend { font-size: 10px; color: var(--muted2); margin-top: 5px; }
+.sym-win {
+  position: relative;
+  box-shadow: 0 0 0 2px #f8fafc, 0 0 8px 2px rgba(248,250,252,.55);
+  z-index: 1;
+  animation: sym-win-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes sym-win-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px #f8fafc, 0 0 8px 2px rgba(248,250,252,.55); }
+  50%      { box-shadow: 0 0 0 2px #f8fafc, 0 0 12px 4px rgba(248,250,252,.85); }
+}
+
+.grid-legend { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
 /* ── Stats grid ─────────────────────────────────────────── */
 
@@ -331,13 +345,14 @@ body {
 .stat-cell:hover { border-color: var(--border2); }
 
 .stat-label {
-  font-size: 10px;
-  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
   text-transform: uppercase;
-  letter-spacing: .07em;
-  margin-bottom: 5px;
+  letter-spacing: .05em;
+  margin-bottom: 6px;
 }
-.stat-value { font-size: 16px; font-weight: 700; color: var(--win); }
+.stat-value { font-size: 18px; font-weight: 700; color: var(--win); }
 
 /* ── JSON viewer ────────────────────────────────────────── */
 
@@ -437,7 +452,7 @@ body {
 }
 
 .help-section h2 {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .08em;

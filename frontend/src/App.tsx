@@ -6,6 +6,7 @@ import type {
   SlotGameDto,
   SlotStatsDto,
   PredefinedSequenceResponse,
+  SlotContactsDto,
 } from './types'
 import './App.css'
 
@@ -18,15 +19,31 @@ const SYMBOL_NAMES: Record<number, string> = {
   11: 'Green Sphere Multiplier', 12: 'Blue Sphere Multiplier', 13: 'Purple Sphere Multiplier', 14: 'Red Sphere Multiplier',
 }
 
-function SymbolId({ id }: { id: number }) {
+const STAT_LABELS: Record<string, string> = {
+  rtp: 'RTP',
+  maxStakeMultiplier: 'Max Stake Multiplier',
+  hitRate: 'Hit Rate',
+  winRate: 'Win Rate',
+  stake: 'Stake',
+  median: 'Median',
+  variance: 'Variance',
+  standardDeviation: 'Standard Deviation',
+  volatilityIndex: 'Volatility Index',
+  reactorMode: 'Reactor Mode',
+  randomVariable: 'Random Variable',
+  timeElapsed: 'Time Elapsed',
+  totalSpinsCount: 'Total Spins',
+}
+
+function SymbolId({ id, win }: { id: number; win?: boolean }) {
   return (
-    <span className="sym" title={SYMBOL_NAMES[id] || String(id)}>
+    <span className={`sym${win ? ' sym-win' : ''}`} title={SYMBOL_NAMES[id] || String(id)}>
       {id}
     </span>
   )
 }
 
-function Grid({ grid }: { grid: number[][] }) {
+function Grid({ grid, winCells }: { grid: number[][]; winCells?: Set<string> }) {
   const reels = grid.length
   const rows = grid[0]?.length ?? 0
   return (
@@ -34,7 +51,7 @@ function Grid({ grid }: { grid: number[][] }) {
       <div className="grid" style={{ gridTemplateColumns: `repeat(${reels}, 1fr)` }}>
         {Array.from({ length: rows }, (_, row) =>
           Array.from({ length: reels }, (_, reel) => (
-            <SymbolId key={`${reel}-${row}`} id={grid[reel][row]} />
+            <SymbolId key={`${reel}-${row}`} id={grid[reel][row]} win={winCells?.has(`${reel}-${row}`)} />
           ))
         )}
       </div>
@@ -47,6 +64,16 @@ function CascadeCard({ node, index }: { node: SlotGameDto; index: number }) {
   const [open, setOpen] = useState(index === 0)
   const [rawMode, setRawMode] = useState(false)
   const [payoutOpen, setPayoutOpen] = useState(false)
+
+  const winCells = new Set<string>()
+  for (const entry of node.payoutData ?? []) {
+    if (entry.type !== 'contacts') continue
+    for (const contact of (entry as SlotContactsDto).contacts ?? []) {
+      contact.contact2DimPos?.forEach((rows, reel) =>
+        rows?.forEach(row => winCells.add(`${reel}-${row}`))
+      )
+    }
+  }
 
   return (
     <div className={`card cascade-card ${open ? 'open' : ''}`}>
@@ -71,10 +98,11 @@ function CascadeCard({ node, index }: { node: SlotGameDto; index: number }) {
             <JsonView data={node} raw />
           ) : (
             <>
-              <Grid grid={node.grid} />
+              <Grid grid={node.grid} winCells={winCells} />
 
               <div className="meta-row">
-                <span>Reel Stop Positions: [{node.reelStopPositions?.join(', ')}]</span>
+                <span><strong>Reel Set Index:</strong> {node.reelsSetIndex ?? '—'}</span>
+                <span><strong>Stop Positions:</strong> [{node.reelStopPositions?.join(', ')}]</span>
               </div>
 
               <button className="toggle-btn" onClick={() => setPayoutOpen(o => !o)}>
@@ -150,7 +178,7 @@ function SpinTab() {
 }
 
 function StatsTab() {
-  const [spins, setSpins] = useState('10000')
+  const [spins, setSpins] = useState('100000')
   const [stake, setStake] = useState('1.00')
   const [result, setResult] = useState<SlotStatsDto | null>(null)
   const [loading, setLoading] = useState(false)
@@ -173,7 +201,7 @@ function StatsTab() {
       <div className="controls">
         <label>
           Spins
-          <input type="number" value={spins} min="1" max="3000000"
+          <input type="number" value={spins} min="100000" max="10000000" step="100000"
             onChange={e => setSpins(e.target.value)} />
         </label>
         <label>
@@ -192,7 +220,7 @@ function StatsTab() {
         <div className="stats-grid">
           {Object.entries(result).map(([k, v]) => (
             <div key={k} className="stat-cell">
-              <div className="stat-label">{k}</div>
+              <div className="stat-label">{STAT_LABELS[k] ?? k}</div>
               <div className="stat-value">{String(v)}</div>
             </div>
           ))}

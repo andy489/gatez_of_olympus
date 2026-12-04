@@ -1,0 +1,546 @@
+[
+  {
+    "reelSetName": "No Win - Spiral x3/x2/0 - Shift 0 - Sym[9,3] Dominant",
+    "tilesCounts": [
+      [0, 0, 44, 0, 28, 0, 19, 0, 14],
+      [36, 0, 0, 32, 0, 22, 0, 15, 0],
+      [0, 26, 0, 0, 22, 0, 18, 0, 10],
+      [52, 0, 41, 32, 0, 28, 0, 12, 0],
+      [58, 44, 0, 0, 28, 0, 21, 0, 11],
+      [0, 48, 40, 32, 0, 22, 0, 14, 0]
+    ],
+    "restrictions": [
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [9, 3], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [7, 5], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [4], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 6, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [5], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 7, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [6], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 4, 3, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [7, 1], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 5, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [8, 2], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [6, 4, 3], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      }
+    ]
+  },
+  {
+    "reelSetName": "No Win - Spiral x3/x2/0 - Shift 1 - Sym[8,2] Dominant",
+    "tilesCounts": [
+      [0, 48, 40, 32, 0, 22, 0, 14, 0],
+      [0, 0, 44, 0, 28, 0, 19, 0, 14],
+      [36, 0, 0, 32, 0, 22, 0, 15, 0],
+      [0, 26, 0, 0, 21, 0, 18, 0, 10],
+      [52, 0, 41, 32, 0, 28, 0, 12, 0],
+      [58, 44, 0, 0, 28, 0, 21, 0, 11]
+    ],
+    "restrictions": [
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [8, 2], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [6, 4, 3], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [9, 3], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [7, 5], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [4], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 6, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [5], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 7, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [6], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 4, 3, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [7, 1], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 5, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      }
+    ]
+  },
+  {
+    "reelSetName": "No Win - Spiral x3/x2/0 - Shift 2 - Sym[7,1] Dominant",
+    "tilesCounts": [
+      [58, 44, 0, 0, 28, 0, 21, 0, 11],
+      [0, 48, 40, 32, 0, 22, 0, 14, 0],
+      [0, 0, 44, 0, 28, 0, 19, 0, 14],
+      [36, 0, 0, 32, 0, 21, 0, 14, 0],
+      [0, 26, 0, 0, 21, 0, 18, 0, 10],
+      [52, 0, 41, 32, 0, 28, 0, 12, 0]
+    ],
+    "restrictions": [
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [7, 1], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 5, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [8, 2], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [6, 4, 3], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [9, 3], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [7, 5], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [4], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 6, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [5], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 7, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [6], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 4, 3, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      }
+    ]
+  },
+  {
+    "reelSetName": "No Win - Spiral x3/x2/0 - Shift 3 - Sym[6] Dominant",
+    "tilesCounts": [
+      [52, 0, 41, 32, 0, 28, 0, 12, 0],
+      [58, 44, 0, 0, 28, 0, 21, 0, 11],
+      [0, 48, 40, 32, 0, 22, 0, 14, 0],
+      [0, 0, 44, 0, 28, 0, 19, 0, 14],
+      [36, 0, 0, 32, 0, 21, 0, 14, 0],
+      [0, 26, 0, 0, 21, 0, 18, 0, 10]
+    ],
+    "restrictions": [
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [6], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 4, 3, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [7, 1], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 5, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [8, 2], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [6, 4, 3], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [9, 3], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [7, 5], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [4], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 6, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [5], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 7, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      }
+    ]
+  },
+  {
+    "reelSetName": "No Win - Spiral x3/x2/0 - Shift 4 - Sym[5] Dominant",
+    "tilesCounts": [
+      [0, 26, 0, 0, 21, 0, 18, 0, 10],
+      [52, 0, 41, 32, 0, 28, 0, 12, 0],
+      [58, 44, 0, 0, 28, 0, 21, 0, 11],
+      [0, 48, 40, 32, 0, 22, 0, 14, 0],
+      [0, 0, 44, 0, 28, 0, 20, 0, 14],
+      [36, 0, 0, 32, 0, 22, 0, 15, 0]
+    ],
+    "restrictions": [
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [5], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 7, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [6], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 4, 3, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [7, 1], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 5, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [8, 2], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [6, 4, 3], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [9, 3], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [7, 5], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [4], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 6, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      }
+    ]
+  },
+  {
+    "reelSetName": "No Win - Spiral x3/x2/0 - Shift 5 - Sym[4] Dominant",
+    "tilesCounts": [
+      [37, 0, 0, 33, 0, 23, 0, 15, 0],
+      [0, 26, 0, 0, 21, 0, 18, 0, 10],
+      [52, 0, 41, 32, 0, 28, 0, 12, 0],
+      [58, 44, 0, 0, 28, 0, 21, 0, 11],
+      [0, 48, 40, 32, 0, 22, 0, 14, 0],
+      [0, 0, 44, 0, 28, 0, 19, 0, 14]
+    ],
+    "restrictions": [
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [4], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 6, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [5], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 7, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [6], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [8, 4, 3, 1], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [7, 1], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [9, 5, 2], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [8, 2], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [6, 4, 3], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      },
+      {
+        "stackSizes": [1], "stackChances": [100.0], "minDistance": 3,
+        "symbolStacks": [
+          { "symbolIds": [9, 3], "stackSizes": [3], "stackChances": [100.0], "minDistance": 3 },
+          { "symbolIds": [7, 5], "stackSizes": [2], "stackChances": [100.0], "minDistance": 3 }
+        ]
+      }
+    ]
+  },
+
+
+  {
+    "reelSetName": "N#6 - Random Win - Spiral x1/x2/x3/x4/x5",
+    "tilesCounts": [
+      [6, 6, 44, 5, 28, 4, 19, 3, 14],
+      [36, 6, 5, 32, 4, 22, 3, 15, 3],
+      [6, 26, 5, 5, 22, 4, 18, 3, 10],
+      [52, 6, 41, 32, 4, 28, 3, 12, 3],
+      [58, 44, 5, 5, 28, 4, 21, 3, 11],
+      [6, 48, 40, 32, 4, 22, 3, 14, 3]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [74.0, 19.0, 4.0, 2.0, 1.0], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#7 - Random Win - Spiral x1/x2/x3/x4/x5",
+    "tilesCounts": [
+      [6, 48, 40, 32, 4, 22, 3, 14, 3],
+      [6, 6, 44, 5, 28, 4, 19, 3, 14],
+      [36, 6, 5, 32, 4, 22, 3, 15, 3],
+      [6, 26, 5, 5, 22, 4, 18, 3, 10],
+      [52, 6, 41, 32, 4, 28, 3, 12, 3],
+      [58, 44, 5, 5, 28, 4, 21, 3, 11]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [74.0, 19.0, 4.0, 2.0, 1.0], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#8 - Random Win - Spiral x1/x2/x3/x4/x5",
+    "tilesCounts": [
+      [58, 44, 5, 5, 28, 4, 21, 3, 11],
+      [6, 48, 40, 32, 4, 22, 3, 14, 3],
+      [6, 6, 44, 5, 28, 4, 19, 3, 14],
+      [36, 6, 5, 32, 4, 22, 3, 15, 3],
+      [6, 26, 5, 5, 22, 4, 18, 3, 10],
+      [52, 6, 41, 32, 4, 28, 3, 12, 3]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [74.0, 19.0, 4.0, 2.0, 1.0], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#9 - Random Win - Spiral x1/x2/x3/x4/x5",
+    "tilesCounts": [
+      [52, 6, 41, 32, 4, 28, 3, 12, 3],
+      [58, 44, 5, 5, 28, 4, 21, 3, 11],
+      [6, 48, 40, 32, 4, 22, 3, 14, 3],
+      [6, 6, 44, 5, 28, 4, 19, 3, 14],
+      [36, 6, 5, 32, 4, 22, 3, 15, 3],
+      [6, 26, 5, 5, 22, 4, 18, 3, 10]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [74.0, 19.0, 4.0, 2.0, 1.0], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#10 - Random Win - Spiral x1/x2/x3/x4/x5",
+    "tilesCounts": [
+      [6, 26, 5, 5, 22, 4, 18, 3, 10],
+      [52, 6, 41, 32, 4, 28, 3, 12, 3],
+      [58, 44, 5, 5, 28, 4, 21, 3, 11],
+      [6, 48, 40, 32, 4, 22, 3, 14, 3],
+      [6, 6, 44, 5, 28, 4, 19, 3, 14],
+      [36, 6, 5, 32, 4, 22, 3, 15, 3]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [74.0, 19.0, 4.0, 2.0, 1.0], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#11 - Random Win - Spiral x1/x2/x3/x4/x5",
+    "tilesCounts": [
+      [36, 6, 5, 32, 4, 22, 3, 15, 3],
+      [6, 26, 5, 5, 22, 4, 18, 3, 10],
+      [52, 6, 41, 32, 4, 28, 3, 12, 3],
+      [58, 44, 5, 5, 28, 4, 21, 3, 11],
+      [6, 48, 40, 32, 4, 22, 3, 14, 3],
+      [6, 6, 44, 5, 28, 4, 19, 3, 14]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [74.0, 19.0, 4.0, 2.0, 1.0], "minDistance": 1}
+    ]
+  },
+
+
+  {
+    "reelSetName": "N#12 - Custom Win - Tile 1 (+19) - Stack Boost",
+    "tilesCounts": [
+      [25, 6, 44, 5, 28, 4, 19, 3, 14],
+      [55, 6, 5, 32, 4, 22, 3, 15, 3],
+      [25, 26, 5, 5, 22, 4, 18, 3, 10],
+      [71, 6, 41, 32, 4, 28, 3, 12, 3],
+      [77, 44, 5, 5, 28, 4, 21, 3, 11],
+      [25, 48, 40, 32, 4, 22, 3, 14, 3]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [63.0, 27.0, 6.0, 2.5, 1.5], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#13 - Custom Win - Tile 2 (+19) - Stack Boost",
+    "tilesCounts": [
+      [6, 67, 40, 32, 4, 22, 3, 14, 3],
+      [6, 25, 44, 5, 28, 4, 19, 3, 14],
+      [36, 25, 5, 32, 4, 22, 3, 15, 3],
+      [6, 45, 5, 5, 22, 4, 18, 3, 10],
+      [52, 25, 41, 32, 4, 28, 3, 12, 3],
+      [58, 63, 5, 5, 28, 4, 21, 3, 11]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [63.0, 27.0, 6.0, 2.5, 1.5], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#14 - Custom Win - Tile 3 (+19) - Stack Boost",
+    "tilesCounts": [
+      [58, 44, 24, 5, 28, 4, 21, 3, 11],
+      [6, 48, 59, 32, 4, 22, 3, 14, 3],
+      [6, 6, 63, 5, 28, 4, 19, 3, 14],
+      [36, 6, 24, 32, 4, 22, 3, 15, 3],
+      [6, 26, 24, 5, 22, 4, 18, 3, 10],
+      [52, 6, 60, 32, 4, 28, 3, 12, 3]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [63.0, 27.0, 6.0, 2.5, 1.5], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#15 - Custom Win - Tile 4 (+19) - Stack Boost",
+    "tilesCounts": [
+      [52, 6, 41, 24, 4, 28, 3, 12, 3],
+      [58, 44, 5, 51, 28, 4, 21, 3, 11],
+      [6, 48, 40, 51, 4, 22, 3, 14, 3],
+      [6, 6, 44, 24, 28, 4, 19, 3, 14],
+      [36, 6, 5, 51, 4, 22, 3, 15, 3],
+      [6, 26, 5, 24, 22, 4, 18, 3, 10]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [63.0, 27.0, 6.0, 2.5, 1.5], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#16 - Custom Win - Tile 5 (+19) - Stack Boost",
+    "tilesCounts": [
+      [6, 26, 5, 5, 41, 4, 18, 3, 10],
+      [52, 6, 41, 32, 23, 28, 3, 12, 3],
+      [58, 44, 5, 5, 47, 4, 21, 3, 11],
+      [6, 48, 40, 32, 23, 22, 3, 14, 3],
+      [6, 6, 44, 5, 47, 4, 19, 3, 14],
+      [36, 6, 5, 32, 23, 22, 3, 15, 3]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [63.0, 27.0, 6.0, 2.5, 1.5], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#17 - Custom Win - Tile 6 (+19) - Stack Boost",
+    "tilesCounts": [
+      [36, 6, 5, 32, 4, 23, 3, 15, 3],
+      [6, 26, 5, 5, 22, 23, 18, 3, 10],
+      [52, 6, 41, 32, 4, 23, 3, 12, 3],
+      [58, 44, 5, 5, 28, 23, 21, 3, 11],
+      [6, 48, 40, 32, 4, 41, 3, 14, 3],
+      [6, 6, 44, 5, 28, 23, 19, 3, 14]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [63.0, 27.0, 6.0, 2.5, 1.5], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#18 - Custom Win - Tile 7 (+19) - Stack Boost",
+    "tilesCounts": [
+      [6, 6, 44, 5, 28, 4, 38, 3, 14],
+      [36, 6, 5, 32, 4, 22, 22, 15, 3],
+      [6, 26, 5, 5, 22, 4, 37, 3, 10],
+      [52, 6, 41, 32, 4, 28, 22, 12, 3],
+      [58, 44, 5, 5, 28, 4, 40, 3, 11],
+      [6, 48, 40, 32, 4, 22, 22, 14, 3]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [63.0, 27.0, 6.0, 2.5, 1.5], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#19 - Custom Win - Tile 8 (+19) - Stack Boost",
+    "tilesCounts": [
+      [6, 48, 40, 32, 4, 22, 3, 33, 3],
+      [6, 6, 44, 5, 28, 4, 19, 22, 14],
+      [36, 6, 5, 32, 4, 22, 3, 34, 3],
+      [6, 26, 5, 5, 22, 4, 18, 22, 10],
+      [52, 6, 41, 32, 4, 28, 3, 31, 3],
+      [58, 44, 5, 5, 28, 4, 21, 22, 11]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [63.0, 27.0, 6.0, 2.5, 1.5], "minDistance": 1}
+    ]
+  },
+  {
+    "reelSetName": "N#20 - Custom Win - Tile 9 (+19) - Stack Boost",
+    "tilesCounts": [
+      [58, 44, 5, 5, 28, 4, 21, 3, 30],
+      [6, 48, 40, 32, 4, 22, 3, 14, 22],
+      [6, 6, 44, 5, 28, 4, 19, 3, 33],
+      [36, 6, 5, 32, 4, 22, 3, 15, 22],
+      [6, 26, 5, 5, 22, 4, 18, 3, 29],
+      [52, 6, 41, 32, 4, 28, 3, 12, 22]
+    ],
+    "restrictions": [
+      { "stackSizes": [1,2,3,4,5], "stackChances": [63.0, 27.0, 6.0, 2.5, 1.5], "minDistance": 1}
+    ]
+  }
+]

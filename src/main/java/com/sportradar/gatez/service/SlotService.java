@@ -14,7 +14,6 @@ import com.sportradar.gatez.service.statistics.RunningStat;
 import org.springframework.stereotype.Service;
 
 import java.text.DecimalFormat;
-import java.text.NumberFormat;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -24,11 +23,8 @@ import static com.sportradar.gatez.service.gamelogic.core.util.HelperGameLogicMe
 @Service
 public class SlotService {
 
-    private static final NumberFormat PERCENT_FORMAT = NumberFormat.getPercentInstance();
     private static final DecimalFormat df = new DecimalFormat("#,###.##");
-    {
-        PERCENT_FORMAT.setMaximumFractionDigits(4);
-    }
+    private static final DecimalFormat RATE_FORMAT = new DecimalFormat("0.00'%'");
 
     private final ObjectMapper mapper;
     private final SlotContext slotContext;
@@ -49,6 +45,13 @@ public class SlotService {
     public Optional<SettingsDto> settings() {
         SettingsDto settingsDto = mapper.convertValue(slotContext, SettingsDto.class);
         settingsDto.setAllowedBetSizes(AllowedBetSizeValidator.ALLOWED_SORTED);
+
+        List<Integer> settingsPool = slotContext.getSettingsReelSetIndexes();
+        int settingsReelSetIndex = settingsPool.get(rng.getUniformIndex(settingsPool));
+        List<Integer> settingsStopPositions = slotContext.generateReelsStopPositions(settingsReelSetIndex);
+        settingsDto.setSettingsReelSetIndex(settingsReelSetIndex);
+        settingsDto.setSettingsStopPositions(settingsStopPositions);
+
         return Optional.of(settingsDto);
     }
 
@@ -89,15 +92,16 @@ public class SlotService {
         long totalTime = endTime - startTime;
 
         SlotStatsDto slotStatsDto = new SlotStatsDto()
-                .setRtp(formatAsPercentage(runningStat.mean()))
+                .setRtp(formatAsRate(runningStat.mean()))
                 .setMaxStakeMultiplier(runningStat.getMaxStakeMultiplier())
-                .setHitRate(roundToPrecision(runningStat.hitRate(), 4))
-                .setWinRate(roundToPrecision(runningStat.winRate(), 4))
+                .setHitRate(formatAsRate(runningStat.hitRate()))
+                .setWinRate(formatAsRate(runningStat.winRate()))
                 .setStake(stake)
                 .setTotalSpinsCount(df.format(spins))
                 .setMedian(roundToPrecision(runningStat.median(), 4))
                 .setStandardDeviation(roundToPrecision(runningStat.standardDeviation(), 4))
                 .setVariance(roundToPrecision(runningStat.variance(), 4))
+                .setVolatilityIndex(runningStat.volatilityLabel() + " (" + runningStat.volatilityIndex() + " / 5)")
                 .setTimeElapsed(formatDuration(totalTime))
                 .setReactorMode(slotContext.getAvalancheMode());
 
@@ -163,7 +167,7 @@ public class SlotService {
         }
     }
 
-    private String formatAsPercentage(double value) {
-        return PERCENT_FORMAT.format(value);
+    private String formatAsRate(double value) {
+        return RATE_FORMAT.format(value * 100.0);
     }
 }

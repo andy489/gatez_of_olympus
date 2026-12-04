@@ -18,7 +18,7 @@ import java.util.*;
 
 @Setter
 @Accessors(chain = true)
-public class P05_AvalancheReactorProcessor implements SlotSpinProcessor {
+public class P04_AvalancheReactorProcessor implements SlotSpinProcessor {
 
     private TreeMap<Integer, List<Integer>> reelSetIndexes;
     private TreeMap<Integer, List<Double>> reelSetChances;

@@ -50,6 +50,7 @@ public class SlotContext extends SpinHandlers implements Serializable {
 
     protected TreeMap<Integer, List<Integer>> reelSetIndexes;
     protected TreeMap<Integer, List<Double>> reelSetChances;
+    protected List<Integer> settingsReelSetIndexes;
 
     protected PayTableType payTableType;
     protected Map<Integer, TreeMap<Integer, Double>> payTable;

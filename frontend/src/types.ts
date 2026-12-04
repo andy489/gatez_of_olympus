@@ -4,6 +4,7 @@ export interface SlotGameDto {
   totalSpins: number
   grid: number[][]
   reelStopPositions: number[]
+  reelsSetIndex: number
   winAmount: number
   accumulatedWinAmount: number
   cumulativeWinAmount: number
@@ -56,12 +57,13 @@ export interface SlotExplodeFallDto extends PayoutEntry {
 
 export interface SlotStatsDto {
   rtp: string
-  hitRate: number
-  winRate: number
+  hitRate: string
+  winRate: string
   maxStakeMultiplier: number
   median: number
   variance: number
   standardDeviation: number
+  volatilityIndex: string
   reactorMode: string
   totalSpinsCount: string
   timeElapsed: string
@@ -82,6 +84,8 @@ export interface SettingsDto {
   minStake: number
   minMatch: number
   reelSets: { reelSet: number[][] }[]
+  settingsReelSetIndex: number
+  settingsStopPositions: number[]
   stateNum: number
   metadata?: Record<string, string>
 }

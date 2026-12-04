@@ -13,8 +13,9 @@ import java.io.Serializable;
 @Setter
 @Accessors(chain = true)
 @JsonPropertyOrder({
-        "rtp", "maxStakeMultiplier", "hitRate", "winRate", "stake", "median", "variance", "standardDeviation",
-        "winRate", "hitRate", "reactorMode", "randomVariable", "timeElapsed", "totalSpinsCount"
+        "rtp", "maxStakeMultiplier", "hitRate", "winRate", "stake", "median",
+        "variance", "standardDeviation", "volatilityIndex",
+        "reactorMode", "randomVariable", "timeElapsed", "totalSpinsCount"
 })
 public class SlotStatsDto implements Serializable {
 
@@ -25,8 +26,8 @@ public class SlotStatsDto implements Serializable {
 
     private Double maxStakeMultiplier;
 
-    private Double hitRate;
-    private Double winRate;
+    private String hitRate;
+    private String winRate;
 
     private Double stake;
 
@@ -34,6 +35,7 @@ public class SlotStatsDto implements Serializable {
 
     private Double variance;
     private Double standardDeviation;
+    private String volatilityIndex;
 
     private String randomVariable = "STAKE_MULTIPLIER";
     private String timeElapsed;
