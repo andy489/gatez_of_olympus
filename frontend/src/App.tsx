@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { fetchSettings, fetchSpin, fetchSequence, fetchParSheet, fetchSimConfig } from './api'
+import { fetchSettings, fetchSpin, fetchSequence, fetchParSheet, fetchSimConfig, fetchUiConfig } from './api'
+import { useTranslation, LANG_META, flagsSupported } from './i18n'
+import type { Lang, TFunction } from './i18n'
 import { JsonView } from './JsonView'
 import type {
   SettingsDto,
@@ -15,6 +17,153 @@ import type {
 import './App.css'
 
 type Tab = 'spin' | 'stats' | 'sequence' | 'settings' | 'help'
+
+type Theme = 'light' | 'dark'
+
+/**
+ * Light/dark theme toggle (same pattern as the portfolio project): the chosen theme is written to
+ * `document.documentElement[data-theme]`, persisted in localStorage, and the button swaps a sun/moon
+ * icon. Initial theme = the user's stored choice; first-time visitors with no stored choice get the
+ * server-configured default (GET /slot/ui-config, app.ui.default-theme in application.yaml), falling
+ * back to light if that request fails.
+ */
+function useTheme(): [Theme, () => void] {
+  // Whether a stored preference existed at first mount — captured before any effect writes one.
+  const hadStoredPref = useRef(
+    localStorage.getItem('theme') === 'light' || localStorage.getItem('theme') === 'dark'
+  )
+
+  const [theme, setTheme] = useState<Theme>(() => {
+    const stored = localStorage.getItem('theme')
+    return stored === 'light' || stored === 'dark' ? stored : 'light'
+  })
+
+  // For first-time visitors (no stored preference), adopt the server default once it loads.
+  useEffect(() => {
+    if (hadStoredPref.current) return
+    let cancelled = false
+    fetchUiConfig()
+      .then(cfg => {
+        if (!cancelled && (cfg.defaultTheme === 'light' || cfg.defaultTheme === 'dark')) {
+          setTheme(cfg.defaultTheme)
+        }
+      })
+      .catch(() => { /* keep the light fallback */ })
+    return () => { cancelled = true }
+  }, [])
+
+  // Apply the attribute on every change. Persist only once the user has made an explicit choice
+  // (hadStoredPref), so the async server default can still win for a genuine first-time visitor.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    if (hadStoredPref.current) {
+      localStorage.setItem('theme', theme)
+    }
+  }, [theme])
+
+  const toggle = () => {
+    hadStoredPref.current = true            // an explicit choice; persist from now on
+    setTheme(t => {
+      const next = t === 'light' ? 'dark' : 'light'
+      localStorage.setItem('theme', next)
+      return next
+    })
+  }
+  return [theme, toggle]
+}
+
+function ThemeToggle() {
+  const { t } = useTranslation()
+  const [theme, toggle] = useTheme()
+  const isLight = theme === 'light'
+  const label = isLight ? t('theme.toDark') : t('theme.toLight')
+  return (
+    <button
+      className="theme-toggle-btn"
+      onClick={toggle}
+      aria-label={label}
+      title={label}
+    >
+      {isLight ? (
+        // Moon — shown in light mode (action: switch to dark)
+        <svg className="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+          aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      ) : (
+        // Sun — shown in dark mode (action: switch to light)
+        <svg className="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+          aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      )}
+    </button>
+  )
+}
+
+/**
+ * Flag + code language switcher (🇬🇧 EN / 🇩🇪 DE / 🇵🇱 PL). Mirrors ThemeToggle's placement in the
+ * header. The active language and the available list come from useTranslation() (localStorage +
+ * the server ui-config). Options are limited to the languages the backend advertises.
+ */
+function LanguageSwitcher() {
+  const { lang, setLang, available, t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const [showFlags] = useState(flagsSupported)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function onDocClick(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onDocClick)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDocClick)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const meta = LANG_META[lang]
+  return (
+    <div className="lang-switch" ref={ref}>
+      <button
+        className="lang-switch-btn"
+        onClick={() => setOpen(o => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={t('lang.switchLabel')}
+        title={t('lang.switchLabel')}
+      >
+        {showFlags && <span className="lang-flag" aria-hidden="true">{meta.flag}</span>}
+        <span className="lang-code">{meta.code}</span>
+        <span className="lang-caret" aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <ul className="lang-menu" role="listbox">
+          {available.map((l: Lang) => (
+            <li key={l} role="option" aria-selected={l === lang}>
+              <button
+                className={`lang-option ${l === lang ? 'active' : ''}`}
+                onClick={() => { setLang(l); setOpen(false) }}
+              >
+                {showFlags && <span className="lang-flag" aria-hidden="true">{LANG_META[l].flag}</span>}
+                <span className="lang-code">{LANG_META[l].code}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
 
 /**
  * Trigger a tab's primary action when Enter/Return is pressed anywhere on that tab.
@@ -36,6 +185,28 @@ function useEnterKey(action: () => void, enabled: boolean) {
 
 // ── Par Sheet ────────────────────────────────────────────────────────────────
 
+type OddsType = 'linked' | 'jurisdictional'
+
+function OddsBadge({ type }: { type: OddsType }) {
+  const { t } = useTranslation()
+  const label = type === 'linked' ? t('par.odds.linked') : t('par.odds.jurisdictional')
+  const title = type === 'linked' ? t('par.odds.linked.title') : t('par.odds.jurisdictional.title')
+  return (
+    <span className={`par-odds-badge par-odds-badge--${type}`} title={title}>
+      {type === 'linked' ? '⬡' : '◈'} {label}
+    </span>
+  )
+}
+
+function ParSectionTitle({ label, odds }: { label: string; odds: OddsType }) {
+  return (
+    <div className="par-section-title">
+      <span>{label}</span>
+      <OddsBadge type={odds} />
+    </div>
+  )
+}
+
 const PIE_COLORS = [
   '#f5c842', '#e8743b', '#d13b3b', '#c0417a', '#8e44ad',
   '#4a6fd9', '#2ab7c4', '#3a9d5d', '#b5892a', '#6b7a99',
@@ -43,8 +214,78 @@ const PIE_COLORS = [
 const PIE_REELS_COLOR = '#55607a'
 const PIE_HOLD_COLOR = '#2a3142'
 
+// ── Reference example sequences (Sequence tab) ──────────────────────────────────
+// Captured by the SequenceGenerator test (src/test/.../SequenceGenerator.java): it scans fixed
+// seeds, scores each spin against a scenario, and records the exact RNG draw stream of the best
+// match — which replays the spin deterministically. Regenerate these if the math config changes.
+// `key` indexes the title/description/stats strings in the i18n dictionaries (sequence.ex.<key>.*);
+// `sequence` is the deterministic draw stream (data, not translated).
+type SequenceExample = { key: string; sequence: string }
+const SEQUENCE_EXAMPLES: SequenceExample[] = [
+  {
+    key: 'big',
+    sequence: '10,74,70,91,16,48,55,0,0,0,0,0,0,0,6,57,107,2,177,163,54,0,0,0,0,1,1,0,0,0,0,7,155,86,22,3,98,4,0,0,0,0,1,1,0,1,0,0,11,116,23,21,167,44,62,0,1,0,3,0,0,0,0,1,0,0,0,0',
+  },
+  {
+    key: 'fsNoRetrig',
+    sequence: '5,45,24,131,141,8,23,0,0,0,0,0,0,4,5,1,4,1,1,1,0,0,7,24,34,5,24,78,160,0,0,0,0,0,0,0,6,13,79,32,12,32,46,0,0,0,0,0,0,0,6,4,7,27,66,149,64,0,2,0,0,3,0,0,0,0,0,15,26,177,177,121,78,43,0,0,0,0,0,0,0,4,20,40,99,100,47,12,0,0,2,4,0,0,1,0,1,0,0,0,0,2,57,101,60,1,47,140,0,0,0,0,0,0,0,16,80,132,97,154,126,120,0,0,0,0,0,0,0,4,30,87,94,97,98,100,0,0,0,0,0,0,0,9,135,12,147,20,89,88,0,0,1,0,0,0,0,1,113,89,18,27,43,65,0,0,0,0,0,0,0,18,62,78,49,170,109,76,0,0,0,0,0,0,1,5,0,18,103,8,116,168,175,40,0,1,3,0,1,0,0,0,0,0,7,137,45,106,92,82,103,0,0,0,0,2,1,0,0,2,0,0,0,0,9,106,109,38,34,13,15,0,0,0,0,0,0,0,20,182,152,143,111,2,162,0,0,0,0,0,0,0,8,43,90,127,11,60,103,0,2,0,0,0,0,0,0,0,0,7,70,60,123,20,133,87,0,0,0,1,1,0,0,0,0,0,2,122,147,16,68,57,12,1,1,1,0,0,0,0,0,1,3,0,0,0,14,67,85,55,48,53,43,0,0,0,0,0,0,0,18,137,44,65,33,163,73,0,0,0,0,0,0,0,19,136,53,8,86,177,155,0,0,0,0,0,0,0,6,17,61,96,100,165,48,0,0,0,0,0,0,0,5,54,14,28,127,126,64,0,0,0,0,0,0,0,18,95,28,50,122,116,110,0,2,0,0,0,0,0,1,87,79,88,30,164,22,0,0,0,0,0,0,0,16,43,43,58,41,88,46,0,0,0,0,0,0,0,10,92,24,20,159,5,72,0,0,0,0,0,0,0,7,109,33,90,8,73,121,0,0,0,0,0,0,0,5,35,28,36,21,60,67,0,0,0,0,0,0,1,4,1,10,42,69,58,66,13,92,0,0,0,0,0,0,0,11,76,43,153,141,67,10,0,0,0,0,0,0,0,17,126,49,18,42,103,116,0,1,0,0,1,0,0,2,0,0,2,0,0,2,0,0,5,86,46,111,138,88,68,1,0,0,1,0,0,0,0,0,0',
+  },
+  {
+    key: 'fsRetrig',
+    sequence: '7,85,33,50,73,114,156,0,0,0,0,0,0,0,1,91,6,9,12,53,127,0,0,0,0,0,0,1,4,1,17,117,105,22,107,18,93,0,0,0,0,0,0,5,0,0,3,3,0,2,0,1,0,1,12,9,114,112,109,30,43,0,0,0,2,1,0,0,3,0,3,1,4,0,0,0,0,0,95,74,18,94,1,99,0,0,0,0,0,0,0,7,169,60,63,87,92,132,0,0,0,0,0,0,0,10,19,18,48,62,1,66,0,0,1,0,1,0,0,11,59,50,40,174,117,47,0,0,0,1,0,1,0,4,14,56,141,50,51,72,0,0,0,0,1,0,0,0,1,1,0,0,0,9,28,179,84,115,33,69,0,0,0,0,0,0,0,13,96,70,102,102,7,188,0,0,0,0,0,0,0,4,33,145,20,30,17,19,0,0,0,0,0,0,0,3,7,8,47,101,53,51,0,0,0,0,0,0,0,7,123,11,72,16,132,172,0,0,0,0,0,0,0,3,130,27,21,101,87,22,0,0,0,0,0,0,0,7,78,77,35,31,143,76,0,0,1,3,0,1,0,0,0,1,3,4,10,6,35,158,42,60,85,0,0,0,0,0,0,0,4,34,69,136,149,87,80,0,0,0,0,0,0,0,18,134,80,24,181,171,132,1,0,0,1,0,0,0,0,0,0,14,155,30,56,103,6,116,0,0,0,0,0,0,2,5,2,3,0,19,179,103,27,55,32,28,0,0,2,0,0,1,0,0,1,0,1,0,4,2,0,0,0,0,2,0,1,0,0,9,90,152,38,129,122,7,0,0,0,0,0,0,0,8,15,56,13,64,27,6,0,0,0,0,0,0,1,4,1,4,30,47,135,13,39,94,0,0,2,0,0,3,0,0,0,0,9,12,139,23,31,52,43,0,0,0,0,1,3,0,1,0,0,0,96,90,61,163,157,43,0,0,0,0,0,0,0,4,68,162,46,130,46,86,0,0,0,0,0,0,0,6,61,125,12,75,15,46,0,0,0,0,0,0,0,2,88,154,82,61,30,64,0,0,0,0,0,0,0,10,84,131,123,103,123,91,0,0,1,0,0,3,0,0,0,0,0,95,50,13,116,104,52,0,0,0,0,0,0,0,2,42,30,101,28,38,110,0,0,0,0,0,0,0,1,52,77,33,31,109,103,0,1,4,0,1,0,0,0,0,0,8,5,146,75,111,28,9,0,0,0,0,0,0,0',
+  },
+]
+
 function fmtPct(v: number, dp = 2): string {
   return (v * 100).toFixed(dp) + '%'
+}
+
+/**
+ * Origin for API curl examples. In dev the Vite server (:5173) proxies /slot to Spring on :8080, so a
+ * copy-paste curl must target the Spring backend directly, not the Vite proxy. In a same-origin deploy
+ * (Spring serves the built frontend) window.location.origin is already correct.
+ */
+function apiOrigin(): string {
+  if (typeof window === 'undefined') return 'http://localhost:8080'
+  const { protocol, hostname, origin } = window.location
+  if (hostname === 'localhost' || hostname === '127.0.0.1') {
+    return `${protocol}//${hostname}:8080`
+  }
+  return origin
+}
+
+/** API hint: the raw GET URL (open in browser) and the equivalent curl, each with a copy button. */
+function CurlHint({ url }: { url: string }) {
+  const { t } = useTranslation()
+  const [copied, setCopied] = useState<'url' | 'curl' | null>(null)
+  const curl = `curl "${url}"`
+  async function copy(text: string, which: 'url' | 'curl') {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(which)
+      setTimeout(() => setCopied(null), 1500)
+    } catch { /* clipboard unavailable: no-op */ }
+  }
+  return (
+    <>
+      <span className="sim-hint-item sim-hint-item-block sim-hint-curl">
+        <span className="sim-hint-curl-label">{t('common.browser')}</span>
+        <a className="sim-hint-link" href={url} target="_blank" rel="noopener noreferrer">{url}</a>
+        <button type="button" className="sim-hint-copy" onClick={() => copy(url, 'url')}
+                title={t('common.copy')} aria-label={t('common.copy')}>
+          {copied === 'url' ? t('common.copied') : t('common.copy')}
+        </button>
+      </span>
+      <span className="sim-hint-item sim-hint-item-block sim-hint-curl">
+        <span className="sim-hint-curl-label">{t('common.curl')}</span>
+        <code>{curl}</code>
+        <button type="button" className="sim-hint-copy" onClick={() => copy(curl, 'curl')}
+                title={t('common.copy')} aria-label={t('common.copy')}>
+          {copied === 'curl' ? t('common.copied') : t('common.copy')}
+        </button>
+      </span>
+    </>
+  )
 }
 
 function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
@@ -67,9 +308,9 @@ function arcPath(cx: number, cy: number, r: number, startAngle: number, endAngle
 
 type PieSlice = { label: string; value: number; color: string }
 
-function PieChart({ title, slices }: { title: string; slices: PieSlice[] }) {
+function PieChart({ title, slices, showTotal = false }: { title: string; slices: PieSlice[]; showTotal?: boolean }) {
   const total = slices.reduce((s, x) => s + x.value, 0)
-  const size = 220
+  const size = 170
   const cx = size / 2
   const cy = size / 2
   const r = size / 2 - 4
@@ -99,83 +340,71 @@ function PieChart({ title, slices }: { title: string; slices: PieSlice[] }) {
               <span className="par-legend-val">{total > 0 ? fmtPct(slice.value / total) : '—'}</span>
             </div>
           ))}
+          {showTotal && (
+            <div className="par-legend-row par-legend-total">
+              <span className="par-legend-swatch" style={{ background: 'transparent' }} />
+              <span className="par-legend-label">Total</span>
+              <span className="par-legend-val">{fmtPct(total)}</span>
+            </div>
+          )}
         </div>
       </div>
     </div>
   )
 }
 
-function BarChart({ title, data, scale = 'linear' }: {
-  title: string
-  data: { label: string; value: number }[]
-  scale?: 'linear' | 'sqrt' | 'cbrt' | 'log'
-}) {
-  const max = Math.max(...data.map(d => d.value), 0.0001)
-
-  // Non-linear scales compress a wide range (common buckets ~10% next to rare
-  // high-payout buckets ~0.001%) so the rare bars stay visible. sqrt < cbrt < log
-  // in compression strength. Normalized against the transformed max so the tallest
-  // bar fills the track.
-  const sqrtMax = Math.sqrt(max)
-  const cbrtMax = Math.cbrt(max)
-
-  // Log scale maps each value onto [0,1] by its order of magnitude relative to the
-  // smallest non-zero value, so rare high-payout buckets stay visible.
-  const nonZero = data.map(d => d.value).filter(v => v > 0)
-  const logMin = Math.log10(nonZero.length ? Math.min(...nonZero) : max)
-  const logSpan = Math.max(Math.log10(max) - logMin, 0.0001)
-
-  function barWidth(v: number): number {
+/**
+ * Log-scaled bar widths (%) for a set of values, aligned 1:1 with the table rows they annotate.
+ * Positive values map from the smallest to the largest onto [floorPct..100]; non-positive -> 0.
+ * This lets a histogram live as an inline table column so each bar sits on its data's own row.
+ */
+function logBarWidths(values: number[], floorPct = 8): number[] {
+  const positives = values.filter(v => v > 0)
+  if (positives.length === 0) return values.map(() => 0)
+  const logMax = Math.log10(Math.max(...positives))
+  const logMin = Math.log10(Math.min(...positives))
+  const span = logMax - logMin
+  return values.map(v => {
     if (v <= 0) return 0
-    if (scale === 'sqrt') {
-      return Math.max((Math.sqrt(v) / sqrtMax) * 100, 1)
-    }
-    if (scale === 'cbrt') {
-      return Math.max((Math.cbrt(v) / cbrtMax) * 100, 1)
-    }
-    if (scale === 'log') {
-      return Math.max(((Math.log10(v) - logMin) / logSpan) * 100, 1.5)
-    }
-    return (v / max) * 100
-  }
+    if (span <= 0) return 100
+    return floorPct + ((Math.log10(v) - logMin) / span) * (100 - floorPct)
+  })
+}
 
-  const scaleSuffix = scale === 'sqrt' ? ' (square root scale)'
-    : scale === 'cbrt' ? ' (cube root scale)'
-    : scale === 'log' ? ' (log scale)' : ''
-
+/** One inline histogram cell: a track + log-scaled fill, for embedding as a table column. */
+function HistCell({ width }: { width: number }) {
   return (
-    <div className="par-bar-chart">
-      <div className="par-pie-title">{title}{scaleSuffix}</div>
-      <div className="par-bars">
-        {data.map((d, i) => (
-          <div key={i} className="par-bar-row">
-            <span className="par-bar-label">{d.label}</span>
-            <div className="par-bar-track">
-              <div className="par-bar-fill" style={{ width: `${barWidth(d.value)}%` }} />
-            </div>
-            <span className="par-bar-val">{fmtPct(d.value, 4)}</span>
-          </div>
-        ))}
+    <td className="par-td-hist">
+      <div className="par-hist-track">
+        <div className="par-hist-fill" style={{ width: width + '%' }} />
       </div>
-    </div>
+    </td>
   )
 }
 
 function ParSheet({ data }: { data: ParSheetDto }) {
+  const { t } = useTranslation()
   function downloadPdf() {
     window.print()
   }
 
-  const rtpSlices: PieSlice[] = data.rtpDistribution.map((s, i) => ({
-    label: s.label,
-    value: s.value,
-    color: s.label === 'Reels' ? PIE_REELS_COLOR : s.label === 'Hold' ? PIE_HOLD_COLOR : PIE_COLORS[i % PIE_COLORS.length],
-  }))
+  // RTP pie order: Hold first, then Reels, then the bonus slices. Colors are assigned by role
+  // (Hold/Reels fixed; bonuses indexed in their own order) so they stay stable under the reorder.
+  // Note: s.label values ('Hold'/'Reels'/bonus names) are backend data keys used for filtering;
+  // the displayed Hold/Reels labels are localized at render time.
+  const rtpHold = data.rtpDistribution.filter(s => s.label === 'Hold')
+  const rtpReels = data.rtpDistribution.filter(s => s.label === 'Reels')
+  const rtpBonuses = data.rtpDistribution.filter(s => s.label !== 'Hold' && s.label !== 'Reels')
+  const rtpSlices: PieSlice[] = [
+    ...rtpHold.map(s => ({ label: t('par.hold'), value: s.value, color: PIE_HOLD_COLOR })),
+    ...rtpReels.map(s => ({ label: t('par.reels'), value: s.value, color: PIE_REELS_COLOR })),
+    ...rtpBonuses.map((s, i) => ({ label: s.label, value: s.value, color: PIE_COLORS[i % PIE_COLORS.length] })),
+  ]
 
   // Stake-multiplier pie: Hold on top, then each paying bucket by RTP contribution.
   // The 0x (no-win) bucket is excluded — it contributes no money, so it has no slice.
   const smSlices: PieSlice[] = [
-    { label: 'Hold', value: Math.max(data.hold, 0), color: PIE_HOLD_COLOR },
+    { label: t('par.hold'), value: Math.max(data.hold, 0), color: PIE_HOLD_COLOR },
     ...data.stakeMultiplierDistribution
       .filter(s => s.label !== '0x')
       .map((s, i) => ({
@@ -188,62 +417,64 @@ function ParSheet({ data }: { data: ParSheetDto }) {
   return (
     <div>
       <button className="btn-primary par-download-btn" onClick={downloadPdf} style={{ marginBottom: 16 }}>
-        ↓ Download as PDF
+        {t('par.download')}
       </button>
 
       <div className="par-sheet" id="par-sheet-root">
         {/* Title */}
         <div className="par-header">
           <div className="par-game-name">{data.gameName}</div>
-          <div className="par-subtitle">Mathematical Par Sheet</div>
+          <div className="par-subtitle">{t('par.subtitle')}</div>
           <div className="par-meta-row">
-            <span>Slot ID: <strong>{data.slotId}</strong></span>
-            <span>Version: <strong>{data.version}</strong></span>
-            <span>Strategy: <strong>{data.strategy}</strong></span>
-            <span>Avalanche: <strong>{data.avalancheMode}</strong></span>
-            <span>Grid: <strong>{data.gridDim?.join(' × ')}</strong></span>
-            <span>Min Match: <strong>{data.minMatch}</strong></span>
+            <span>{t('par.meta.slotId')}: <strong>{data.slotId}</strong></span>
+            <span>{t('par.meta.version')}: <strong>{data.version}</strong></span>
+            <span>{t('par.meta.strategy')}: <strong>{data.strategy}</strong></span>
+            <span>{t('par.meta.avalanche')}: <strong>{data.avalancheMode}</strong></span>
+            <span>{t('par.meta.grid')}: <strong>{data.gridDim?.join(' × ')}</strong></span>
+            <span>{t('par.meta.minMatch')}: <strong>{data.minMatch}</strong></span>
           </div>
           <div className="par-meta-row par-meta-secondary">
-            <span>Generated: <strong>{data.generatedAt}</strong></span>
-            <span>Spins: <strong>{data.iterations.toLocaleString()}</strong></span>
-            <span>Stake: <strong>{data.stake}</strong></span>
-            <span>Time: <strong>{data.timeElapsed}</strong></span>
+            <span>{t('par.meta.generated')}: <strong>{data.generatedAt}</strong></span>
+            <span>{t('par.meta.spins')}: <strong>{data.iterations.toLocaleString()}</strong></span>
+            <span>{t('par.meta.stake')}: <strong>{data.stake}</strong></span>
+            <span>{t('par.meta.time')}: <strong>{data.timeElapsed}</strong></span>
           </div>
         </div>
 
         {/* Overall statistics */}
-        <div className="par-section-title">Overall Statistics</div>
+        <ParSectionTitle label={t('par.overall')} odds="jurisdictional" />
         <table className="par-table par-stats-table">
           <tbody>
-            <tr><td className="par-td-label">RTP</td><td className="par-td-val par-highlight">{fmtPct(data.rtp, 4)}</td>
-                <td className="par-td-label">Hold</td><td className="par-td-val">{fmtPct(data.hold, 4)}</td></tr>
-            <tr><td className="par-td-label">RTP Std Dev</td><td className="par-td-val">{data.stdDev}</td>
-                <td className="par-td-label">Volatility Index</td><td className="par-td-val par-highlight">{data.volatilityLabel} ({data.volatilityIndex} / 5)</td></tr>
-            <tr><td className="par-td-label">Win Median</td><td className="par-td-val" title="Median stake-multiple over paying spins (cumulative win > 0)">{data.median}</td>
-                <td className="par-td-label">Variance</td><td className="par-td-val">{data.variance}</td></tr>
-            <tr><td className="par-td-label">Hit Rate</td><td className="par-td-val">{fmtPct(data.hitRate, 4)}</td>
-                <td className="par-td-label">Avg Hit Payout</td><td className="par-td-val">{data.averageHitPayout}×</td></tr>
-            <tr><td className="par-td-label">Win Rate</td><td className="par-td-val">{fmtPct(data.winRate, 4)}</td>
-                <td className="par-td-label">Avg Win Payout</td><td className="par-td-val">{data.averageWinPayout}×</td></tr>
-            <tr><td className="par-td-label">Max Stake Multiplier</td><td className="par-td-val par-highlight">{data.maxStakeMultiplier}×</td>
+            <tr><td className="par-td-label">{t('par.rtp')}</td><td className="par-td-val par-highlight">{fmtPct(data.rtp, 4)}</td>
+                <td className="par-td-label">{t('par.hold')}</td><td className="par-td-val">{fmtPct(data.hold, 4)}</td></tr>
+            <tr><td className="par-td-label">{t('par.rtpStdDev')}</td><td className="par-td-val">{data.stdDev}</td>
+                <td className="par-td-label">{t('par.volatilityIndex')}</td><td className="par-td-val par-highlight">{t('par.volatilityOf', { label: data.volatilityLabel, index: data.volatilityIndex })}</td></tr>
+            <tr><td className="par-td-label">{t('par.winMedian')}</td><td className="par-td-val" title={t('par.winMedian.title')}>{data.median}</td>
+                <td className="par-td-label">{t('par.variance')}</td><td className="par-td-val">{data.variance}</td></tr>
+            <tr><td className="par-td-label">{t('par.hitRate')}</td><td className="par-td-val">{fmtPct(data.hitRate, 4)}</td>
+                <td className="par-td-label">{t('par.avgHitPayout')}</td><td className="par-td-val">{data.averageHitPayout}×</td></tr>
+            <tr><td className="par-td-label">{t('par.winRate')}</td><td className="par-td-val">{fmtPct(data.winRate, 4)}</td>
+                <td className="par-td-label">{t('par.avgWinPayout')}</td><td className="par-td-val">{data.averageWinPayout}×</td></tr>
+            <tr><td className="par-td-label">{t('par.maxStakeMult')}</td><td className="par-td-val par-highlight">{data.maxStakeMultiplier}×</td>
                 <td className="par-td-label"></td><td className="par-td-val"></td></tr>
           </tbody>
         </table>
 
         {/* Pie charts */}
-        <div className="par-section-title">Distribution Charts</div>
+        <ParSectionTitle label={t('par.distCharts')} odds="jurisdictional" />
         <div className="par-pie-grid">
-          <PieChart title="RTP Distribution" slices={rtpSlices} />
-          <PieChart title="Stake Multiplier Distribution" slices={smSlices} />
+          <PieChart title={t('par.rtpDistribution')} slices={rtpSlices} showTotal />
+          <PieChart title={t('par.smDistribution')} slices={smSlices} />
         </div>
 
         {/* Payout distribution bar chart */}
-        <div className="par-section-title">Payout vs Total Stake Distribution</div>
-        <div className="par-dist-row">
+        <ParSectionTitle label={t('par.payoutVsStake')} odds="jurisdictional" />
+        {(() => {
+          const widths = logBarWidths(data.payoutDistribution.map(b => b.hitRate))
+          return (
           <table className="par-table">
             <thead>
-              <tr><th className="par-th">Interval (× stake)</th><th className="par-th">Hits</th><th className="par-th">Hit Rate</th></tr>
+              <tr><th className="par-th">{t('par.intervalStake')}</th><th className="par-th">{t('par.hits')}</th><th className="par-th">{t('par.hitRateCol')}</th><th className="par-th" title={t('par.hitRateLog.title')}>{t('par.hitRateLog')}</th></tr>
             </thead>
             <tbody>
               {data.payoutDistribution.map((b, i) => (
@@ -251,35 +482,33 @@ function ParSheet({ data }: { data: ParSheetDto }) {
                   <td className="par-td-label">{b.interval}</td>
                   <td className="par-td-payout">{b.hits.toLocaleString()}</td>
                   <td className="par-td-payout">{fmtPct(b.hitRate, 5)}</td>
+                  <HistCell width={widths[i]} />
                 </tr>
               ))}
               <tr className="par-total-row">
-                <td className="par-td-label">Total</td>
+                <td className="par-td-label">{t('common.total')}</td>
                 <td className="par-td-payout">{data.payoutDistribution.reduce((s, b) => s + b.hits, 0).toLocaleString()}</td>
                 <td className="par-td-payout">{fmtPct(data.payoutDistribution.reduce((s, b) => s + b.hitRate, 0), 5)}</td>
+                <td className="par-td-hist"></td>
               </tr>
             </tbody>
           </table>
-          <BarChart
-            title="Hit Rate per Payout Interval"
-            data={data.payoutDistribution.map(b => ({ label: b.interval, value: b.hitRate }))}
-            scale="log"
-          />
-        </div>
+          )
+        })()}
 
         {/* Stake multiplier interval hit rates */}
-        <div className="par-section-title">Stake Multiplier Interval Hit Rates</div>
+        <ParSectionTitle label={t('par.smIntervalHitRates')} odds="jurisdictional" />
         {(() => {
           // Exclude the 0x (no-win) bucket; show Hold on top instead.
           const paying = data.stakeMultiplierDistribution.filter(s => s.label !== '0x')
           return (
             <table className="par-table">
               <thead>
-                <tr><th className="par-th">Interval</th><th className="par-th">Hits</th><th className="par-th">Hit Rate</th><th className="par-th">RTP Contribution</th></tr>
+                <tr><th className="par-th">{t('par.interval')}</th><th className="par-th">{t('par.hits')}</th><th className="par-th">{t('par.hitRateCol')}</th><th className="par-th">{t('par.rtpContribution')}</th></tr>
               </thead>
               <tbody>
                 <tr>
-                  <td className="par-td-label">Hold</td>
+                  <td className="par-td-label">{t('par.hold')}</td>
                   <td className="par-td-payout">—</td>
                   <td className="par-td-payout">—</td>
                   <td className="par-td-payout">{fmtPct(Math.max(data.hold, 0), 4)}</td>
@@ -293,7 +522,7 @@ function ParSheet({ data }: { data: ParSheetDto }) {
                   </tr>
                 ))}
                 <tr className="par-total-row">
-                  <td className="par-td-label">Total</td>
+                  <td className="par-td-label">{t('common.total')}</td>
                   <td className="par-td-payout">{paying.reduce((s, x) => s + x.hits, 0).toLocaleString()}</td>
                   <td className="par-td-payout">{fmtPct(paying.reduce((s, x) => s + x.hitRate, 0), 5)}</td>
                   <td className="par-td-payout">{fmtPct(Math.max(data.hold, 0) + paying.reduce((s, x) => s + x.rtpContribution, 0), 4)}</td>
@@ -304,20 +533,20 @@ function ParSheet({ data }: { data: ParSheetDto }) {
         })()}
 
         {/* Bonus statistics */}
-        <div className="par-section-title">Bonus Statistics</div>
+        <ParSectionTitle label={t('par.bonusStats')} odds="linked" />
         <table className="par-table">
           <thead>
             <tr>
-              <th className="par-th">Bonus</th><th className="par-th">Hits</th>
-              <th className="par-th">Hit Rate</th><th className="par-th">1 in X spins</th>
-              <th className="par-th">RTP Contribution</th>
-              <th className="par-th">Avg Stake Mult</th><th className="par-th" title="Median stake-multiple over bonus awards with a positive payout (> 0)">Median Stake Mult</th>
+              <th className="par-th">{t('par.bonus')}</th><th className="par-th">{t('par.hits')}</th>
+              <th className="par-th">{t('par.hitRateCol')}</th><th className="par-th">{t('par.oneInX')}</th>
+              <th className="par-th">{t('par.rtpContribution')}</th>
+              <th className="par-th">{t('par.avgStakeMult')}</th><th className="par-th" title={t('par.medianStakeMult.title')}>{t('par.medianStakeMult')}</th>
             </tr>
           </thead>
           <tbody>
             {data.bonusStats.map((b, i) => (
-              <tr key={i}>
-                <td className="par-td-sym">{b.bonusName} <span className="par-sym-id">#{b.bonusId}</span></td>
+              <tr key={i} className="par-bonus-row">
+                <td className="par-td-bonus">{b.bonusName} <span className="par-bonus-id">#{b.bonusId}</span></td>
                 <td className="par-td-payout">{b.hits.toLocaleString()}</td>
                 <td className="par-td-payout">{fmtPct(b.hitRate, 5)}</td>
                 <td className="par-td-payout">{b.oneInX != null ? '1 / ' + b.oneInX.toLocaleString() : '—'}</td>
@@ -330,49 +559,47 @@ function ParSheet({ data }: { data: ParSheetDto }) {
         </table>
 
         {/* Per-bonus payout distributions */}
-        {data.bonusStats.filter(b => b.payoutDistribution && b.payoutDistribution.length > 0).map((b, i) => (
+        {data.bonusStats.filter(b => b.payoutDistribution && b.payoutDistribution.length > 0).map((b, i) => {
+          const widths = logBarWidths(b.payoutDistribution!.map(p => p.hitRate))
+          return (
           <div key={i} className="par-bonus-block">
             <div className="par-bonus-header">
-              <span className="par-bonus-badge">Bonus {b.bonusId}</span>
               <span className="par-bonus-name">{b.bonusName}</span>
-              <span className="par-bonus-sub">— Payout vs Total Stake Distribution</span>
+              <span className="par-bonus-sub">{t('par.bonusPayoutSub')}</span>
+              <OddsBadge type="linked" />
             </div>
-            <div className="par-dist-row">
-              <table className="par-table">
-                <thead>
-                  <tr><th className="par-th">Interval (× stake)</th><th className="par-th">Hits</th><th className="par-th">Hit Rate</th></tr>
-                </thead>
-                <tbody>
-                  {b.payoutDistribution!.map((p, j) => (
-                    <tr key={j}>
-                      <td className="par-td-label">{p.interval}</td>
-                      <td className="par-td-payout">{p.hits.toLocaleString()}</td>
-                      <td className="par-td-payout">{fmtPct(p.hitRate, 5)}</td>
-                    </tr>
-                  ))}
-                  <tr className="par-total-row">
-                    <td className="par-td-label">Total</td>
-                    <td className="par-td-payout">{b.payoutDistribution!.reduce((s, p) => s + p.hits, 0).toLocaleString()}</td>
-                    <td className="par-td-payout">{fmtPct(b.payoutDistribution!.reduce((s, p) => s + p.hitRate, 0), 5)}</td>
+            <table className="par-table">
+              <thead>
+                <tr><th className="par-th">{t('par.intervalStake')}</th><th className="par-th">{t('par.hits')}</th><th className="par-th">{t('par.hitRateCol')}</th><th className="par-th" title={t('par.hitRateLog.title')}>{t('par.hitRateLog')}</th></tr>
+              </thead>
+              <tbody>
+                {b.payoutDistribution!.map((p, j) => (
+                  <tr key={j}>
+                    <td className="par-td-label">{p.interval}</td>
+                    <td className="par-td-payout">{p.hits.toLocaleString()}</td>
+                    <td className="par-td-payout">{fmtPct(p.hitRate, 5)}</td>
+                    <HistCell width={widths[j]} />
                   </tr>
-                </tbody>
-              </table>
-              <BarChart
-                title="Hit Rate per Payout Interval"
-                data={b.payoutDistribution!.map(p => ({ label: p.interval, value: p.hitRate }))}
-                scale="log"
-              />
-            </div>
+                ))}
+                <tr className="par-total-row">
+                  <td className="par-td-label">{t('common.total')}</td>
+                  <td className="par-td-payout">{b.payoutDistribution!.reduce((s, p) => s + p.hits, 0).toLocaleString()}</td>
+                  <td className="par-td-payout">{fmtPct(b.payoutDistribution!.reduce((s, p) => s + p.hitRate, 0), 5)}</td>
+                  <td className="par-td-hist"></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        ))}
+          )
+        })}
 
         {/* Locked multiplier distribution */}
         {data.lockedMultiplierDistribution.length > 0 && (
           <>
-            <div className="par-section-title">Locked Multipliers per Spin</div>
+            <ParSectionTitle label={t('par.lockedPerSpin')} odds="linked" />
             <table className="par-table">
               <thead>
-                <tr><th className="par-th">Locked Multipliers</th><th className="par-th">Hits</th><th className="par-th">Hit Rate</th><th className="par-th">1 in X spins</th></tr>
+                <tr><th className="par-th">{t('par.lockedMultipliers')}</th><th className="par-th">{t('par.hits')}</th><th className="par-th">{t('par.hitRateCol')}</th><th className="par-th">{t('par.oneInX')}</th></tr>
               </thead>
               <tbody>
                 {data.lockedMultiplierDistribution.map((r, i) => (
@@ -384,7 +611,7 @@ function ParSheet({ data }: { data: ParSheetDto }) {
                   </tr>
                 ))}
                 <tr className="par-total-row">
-                  <td className="par-td-label">Total</td>
+                  <td className="par-td-label">{t('common.total')}</td>
                   <td className="par-td-payout">{data.lockedMultiplierDistribution.reduce((s, r) => s + r.hits, 0).toLocaleString()}</td>
                   <td className="par-td-payout">{fmtPct(data.lockedMultiplierDistribution.reduce((s, r) => s + r.hitRate, 0), 5)}</td>
                   <td className="par-td-payout"></td>
@@ -394,63 +621,132 @@ function ParSheet({ data }: { data: ParSheetDto }) {
           </>
         )}
 
+        {/* Zeus (scatter) count distribution */}
+        {data.scatterCountDistribution && data.scatterCountDistribution.length > 0 && (
+          <>
+            <ParSectionTitle label={t('par.zeusHitRates')} odds="jurisdictional" />
+            <table className="par-table">
+              <thead>
+                <tr>
+                  <th className="par-th">{t('par.zeusOnScreen')}</th>
+                  <th className="par-th">{t('par.exactlyHits')}</th><th className="par-th">{t('par.exactlyHitRate')}</th><th className="par-th">{t('par.exactlyOneInX')}</th>
+                  <th className="par-th">{t('par.atLeastHits')}</th><th className="par-th">{t('par.atLeastHitRate')}</th><th className="par-th">{t('par.atLeastOneInX')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.scatterCountDistribution.map((r, i) => (
+                  <tr key={i} className={r.count >= 4 ? 'par-scatter-trigger-row' : undefined}>
+                    <td className="par-td-label">{r.label}{r.count >= 4 ? <span className="par-trigger-tag">FS</span> : null}</td>
+                    <td className="par-td-payout">{r.hits.toLocaleString()}</td>
+                    <td className="par-td-payout">{fmtPct(r.hitRate, 6)}</td>
+                    <td className="par-td-payout">{r.oneInX != null ? '1 / ' + r.oneInX.toLocaleString() : '—'}</td>
+                    <td className="par-td-payout">{r.atLeastHits.toLocaleString()}</td>
+                    <td className="par-td-payout">{fmtPct(r.atLeastHitRate, 6)}</td>
+                    <td className="par-td-payout">{r.atLeastOneInX != null ? '1 / ' + r.atLeastOneInX.toLocaleString() : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+
         {/* Per-symbol hit rates */}
-        <div className="par-section-title">Symbol Combination Hit Rates</div>
+        <ParSectionTitle label={t('par.tileCombos')} odds="jurisdictional" />
+        {(() => {
+          // Log-scaled RTP bars: contributions span orders of magnitude, so a linear bar hides the
+          // small ones. Map [min..max] positive RTP onto [8%..100%] via log10 (floor keeps tiny bars
+          // visible); rows with zero/negative RTP render empty.
+          const positives = data.symbolHitRates.map(r => r.rtpContribution).filter(v => v > 0)
+          const logMax = positives.length ? Math.log10(Math.max(...positives)) : 0
+          const logMin = positives.length ? Math.log10(Math.min(...positives)) : 0
+          const span = logMax - logMin
+          const barPct = (v: number) => {
+            if (v <= 0) return 0
+            if (span <= 0) return 100
+            const tv = (Math.log10(v) - logMin) / span
+            return 8 + tv * 92
+          }
+          // Zebra-stripe per TILE (symbolId), not per fixed row count: normal tiles have 4 interval
+          // rows (8/10/12/16), Zeus has 4 (4/5/6/7+), so batches must track the symbolId change.
+          let batch = -1
+          let prevSym: number | null = null
+          return (
         <table className="par-table">
           <thead>
             <tr>
-              <th className="par-th">Symbol</th><th className="par-th">Match Interval</th><th className="par-th">Payout</th>
-              <th className="par-th">Hits</th><th className="par-th">Hit Rate</th><th className="par-th">RTP Contribution</th>
+              <th className="par-th">{t('par.tile')}</th><th className="par-th">{t('par.matchInterval')}</th><th className="par-th">{t('par.payout')}</th>
+              <th className="par-th">{t('par.hits')}</th><th className="par-th">{t('par.hitRateCol')}</th><th className="par-th">{t('par.rtpContribution')}</th>
+              <th className="par-th" title={t('par.rtpShareLog.title')}>{t('par.rtpShareLog')}</th>
             </tr>
           </thead>
           <tbody>
-            {data.symbolHitRates.map((r, i) => (
-              <tr key={i}>
+            {data.symbolHitRates.map((r, i) => {
+              if (r.symbolId !== prevSym) { batch++; prevSym = r.symbolId }
+              return (
+              <tr key={i} className={batch % 2 === 1 ? 'par-tile-batch-alt' : undefined}>
                 <td className="par-td-sym">{r.symbolName} <span className="par-sym-id">#{r.symbolId}</span></td>
                 <td className="par-td-payout">{r.matchInterval}</td>
                 <td className="par-td-payout">{r.payout != null ? r.payout + '×' : '—'}</td>
                 <td className="par-td-payout">{r.hits.toLocaleString()}</td>
                 <td className="par-td-payout">{fmtPct(r.hitRate, 5)}</td>
                 <td className="par-td-payout">{fmtPct(r.rtpContribution, 4)}</td>
+                <td className="par-td-hist">
+                  <div className="par-hist-track">
+                    <div className="par-hist-fill" style={{ width: barPct(r.rtpContribution) + '%' }} />
+                  </div>
+                </td>
               </tr>
-            ))}
+              )
+            })}
             <tr className="par-total-row">
-              <td className="par-td-sym">Total</td>
+              <td className="par-td-sym">{t('common.total')}</td>
               <td className="par-td-payout"></td>
               <td className="par-td-payout"></td>
               <td className="par-td-payout">{data.symbolHitRates.reduce((s, r) => s + r.hits, 0).toLocaleString()}</td>
               <td className="par-td-payout">{fmtPct(data.symbolHitRates.reduce((s, r) => s + r.hitRate, 0), 5)}</td>
               <td className="par-td-payout">{fmtPct(data.symbolHitRates.reduce((s, r) => s + r.rtpContribution, 0), 4)}</td>
+              <td className="par-td-hist"></td>
             </tr>
           </tbody>
         </table>
+          )
+        })()}
 
         {/* Per-multiplier hit rates */}
-        <div className="par-section-title">Sphere Multiplier Hit Rates</div>
+        <ParSectionTitle label={t('par.multHitRates')} odds="linked" />
         <table className="par-table">
           <thead>
-            <tr><th className="par-th">Sphere</th><th className="par-th">Multiplier</th><th className="par-th">Hits</th><th className="par-th">Hit Rate</th><th className="par-th">1 in X spins</th></tr>
+            <tr><th className="par-th">{t('par.sphere')}</th><th className="par-th">{t('par.multiplier')}</th><th className="par-th">{t('par.hits')}</th><th className="par-th">{t('par.hitRateCol')}</th><th className="par-th">{t('par.oneInX')}</th></tr>
           </thead>
           <tbody>
             {data.multiplierHitRates.length === 0 ? (
-              <tr><td className="par-td-label" colSpan={5}>No multiplier spawns recorded.</td></tr>
-            ) : data.multiplierHitRates.map((r, i) => (
-              <tr key={i}>
-                <td className="par-td-sym">{r.symbolName} <span className="par-sym-id">#{r.symbolId}</span></td>
-                <td className="par-td-payout">×{r.value}</td>
-                <td className="par-td-payout">{r.hits.toLocaleString()}</td>
-                <td className="par-td-payout">{fmtPct(r.hitRate, 5)}</td>
-                <td className="par-td-payout">{r.oneInX != null ? '1 / ' + r.oneInX.toLocaleString() : '—'}</td>
-              </tr>
-            ))}
+              <tr><td className="par-td-label" colSpan={5}>{t('par.noMultiplier')}</td></tr>
+            ) : (() => {
+              // Zebra-stripe per SPHERE (symbolId): each sphere type has several value rows, so
+              // batches track the symbolId change — same convention as Tile Combination Hit Rates.
+              let batch = -1
+              let prevSym: number | null = null
+              return data.multiplierHitRates.map((r, i) => {
+                if (r.symbolId !== prevSym) { batch++; prevSym = r.symbolId }
+                return (
+                <tr key={i} className={batch % 2 === 1 ? 'par-tile-batch-alt' : undefined}>
+                  <td className="par-td-sym">{r.symbolName} <span className="par-sym-id">#{r.symbolId}</span></td>
+                  <td className="par-td-payout">×{r.value}</td>
+                  <td className="par-td-payout">{r.hits.toLocaleString()}</td>
+                  <td className="par-td-payout">{fmtPct(r.hitRate, 5)}</td>
+                  <td className="par-td-payout">{r.oneInX != null ? '1 / ' + r.oneInX.toLocaleString() : '—'}</td>
+                </tr>
+                )
+              })
+            })()}
           </tbody>
         </table>
 
         {/* Cascade level distribution */}
-        <div className="par-section-title">Cascade Level Distribution</div>
+        <ParSectionTitle label={t('par.cascadeLevelDist')} odds="linked" />
         <table className="par-table">
           <thead>
-            <tr><th className="par-th">Level</th><th className="par-th">Level Hits</th><th className="par-th">Spins Reaching</th><th className="par-th">P(Reached)</th></tr>
+            <tr><th className="par-th">{t('par.level')}</th><th className="par-th">{t('par.levelHits')}</th><th className="par-th">{t('par.spinsReaching')}</th><th className="par-th">{t('par.pReached')}</th></tr>
           </thead>
           <tbody>
             {data.cascadeLevelDistribution.map((r, i) => (
@@ -466,8 +762,8 @@ function ParSheet({ data }: { data: ParSheetDto }) {
 
         {/* Footer */}
         <div className="par-footer">
-          <span>{data.gameName} · Mathematical Par Sheet · {data.generatedAt}</span>
-          <span>Simulation: {data.iterations.toLocaleString()} spins @ {data.stake}</span>
+          <span>{data.gameName} · {t('par.subtitle')} · {data.generatedAt}</span>
+          <span>{t('par.footerSim', { spins: data.iterations.toLocaleString(), stake: data.stake })}</span>
         </div>
       </div>
     </div>
@@ -475,17 +771,12 @@ function ParSheet({ data }: { data: ParSheetDto }) {
 }
 
 
-const SYMBOL_NAMES: Record<number, string> = {
-  1: 'Blue Gem', 2: 'Green Gem', 3: 'Yellow Gem', 4: 'Purple Gem', 5: 'Red Gem',
-  6: 'Goblet', 7: 'Ring', 8: 'Hourglass', 9: 'Crown',
-  10: 'Zeus',
-  11: 'Green Sphere Multiplier', 12: 'Blue Sphere Multiplier', 13: 'Purple Sphere Multiplier', 14: 'Red Sphere Multiplier',
-}
-
 function SymbolId({ id, win, multiplierValue, held }: { id: number; win?: boolean; multiplierValue?: number; held?: boolean }) {
+  const { t } = useTranslation()
   const isMultiplier = id >= 11 && id <= 14
+  const name = t(`symbols.${id}`)
   return (
-    <span className={`sym sym-id-${id}${win ? ' sym-win' : ''}${isMultiplier ? ' sym-multiplier' : ''}${held ? ' sym-held' : ''}`} title={SYMBOL_NAMES[id] || String(id)}>
+    <span className={`sym sym-id-${id}${win ? ' sym-win' : ''}${isMultiplier ? ' sym-multiplier' : ''}${held ? ' sym-held' : ''}`} title={name || String(id)}>
       {isMultiplier ? (
         <>
           <span className="sym-mul-id">{id}</span>
@@ -500,6 +791,7 @@ function SymbolId({ id, win, multiplierValue, held }: { id: number; win?: boolea
 }
 
 function Grid({ grid, winCells, multiplierCells, heldMultiplierCells }: { grid: number[][]; winCells?: Set<string>; multiplierCells?: Map<string, number>; heldMultiplierCells?: Map<string, number> }) {
+  const { t } = useTranslation()
   const reels = grid.length
   const rows = grid[0]?.length ?? 0
   return (
@@ -516,12 +808,29 @@ function Grid({ grid, winCells, multiplierCells, heldMultiplierCells }: { grid: 
           })
         )}
       </div>
-      <div className="grid-legend">{reels} reels × {rows} rows</div>
+      <div className="grid-legend">{t('grid.dims', { reels, rows })}</div>
     </div>
   )
 }
 
-function CascadeCard({ node, index }: { node: SlotGameDto; index: number }) {
+/**
+ * Engine recursion-level bands → human badge label.
+ * Base game: level 0 = "Base Spin", 1,2,… = "Cascade N" (Reactor reactions).
+ * Free spins: the band starts at FREE_SPINS_RECURSION_BASE (1000) — level 1000 is the free-spin main
+ * screen ("Free Spin"), and 1001,1002,… are that free spin's reactions ("Free Spin · Cascade N").
+ */
+const FREE_SPINS_RECURSION_BASE = 1000
+
+function cascadeBadgeLabel(recursionLevel: number, t: TFunction): string {
+  if (recursionLevel >= FREE_SPINS_RECURSION_BASE) {
+    const fsDepth = recursionLevel - FREE_SPINS_RECURSION_BASE
+    return fsDepth === 0 ? t('cascade.freeSpin') : t('cascade.freeSpinCascade', { n: fsDepth })
+  }
+  return recursionLevel === 0 ? t('cascade.baseSpin') : t('cascade.cascadeN', { n: recursionLevel })
+}
+
+function CascadeCard({ node, index, isLast, sequenceTotal }: { node: SlotGameDto; index: number; isLast?: boolean; sequenceTotal?: number }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(index === 0)
   const [rawMode, setRawMode] = useState(false)
   const [payoutOpen, setPayoutOpen] = useState(false)
@@ -553,12 +862,15 @@ function CascadeCard({ node, index }: { node: SlotGameDto; index: number }) {
   return (
     <div className={`card cascade-card ${open ? 'open' : ''}`}>
       <button className="card-header" onClick={() => setOpen(o => !o)}>
-        <span className="badge">{node.recursionLevel === 0 ? 'Base Spin' : `Cascade ${node.recursionLevel}`}</span>
-        <span className="spin-num">Spin {node.spinNum}/{node.totalSpins}</span>
-        <span className="win-label">Win: <strong>{node.winAmount.toFixed(2)}</strong></span>
-        <span className="win-label">Accumulated: <strong>{node.accumulatedWinAmount.toFixed(2)}</strong></span>
+        <span className="badge">{cascadeBadgeLabel(node.recursionLevel, t)}</span>
+        <span className="spin-num">{t('cascade.spin', { n: node.spinNum, total: node.totalSpins })}</span>
+        <span className="win-label">{t('cascade.win')} <strong>{node.winAmount.toFixed(2)}</strong></span>
+        <span className="win-label">{t('cascade.accumulated')} <strong>{node.accumulatedWinAmount.toFixed(2)}</strong></span>
+        {isLast && index !== 0 && sequenceTotal != null && (
+          <span className="win-label total">{t('cascade.cumulative')} <strong>{sequenceTotal.toFixed(2)}</strong></span>
+        )}
         {index === 0 && (
-          <span className="win-label total">Total payout: <strong>{node.cumulativeWinAmount.toFixed(2)}</strong></span>
+          <span className="win-label total">{t('cascade.totalPayout')} <strong>{node.cumulativeWinAmount.toFixed(2)}</strong></span>
         )}
         <span className="chevron">{open ? '▾' : '▸'}</span>
       </button>
@@ -566,7 +878,7 @@ function CascadeCard({ node, index }: { node: SlotGameDto; index: number }) {
       {open && (
         <div className="card-body">
           <button className="btn-raw-json" onClick={() => setRawMode(m => !m)}>
-            {rawMode ? '⬅ Structured View' : '{ } Raw JSON'}
+            {rawMode ? t('common.structuredView') : t('common.rawJson')}
           </button>
 
           {rawMode ? (
@@ -576,12 +888,12 @@ function CascadeCard({ node, index }: { node: SlotGameDto; index: number }) {
               <Grid grid={node.grid} winCells={winCells} multiplierCells={multiplierCells} heldMultiplierCells={heldMultiplierCells} />
 
               <div className="meta-row">
-                <span><strong>Reel Set Index:</strong> {node.reelsSetIndex ?? '—'}</span>
-                <span><strong>Stop Positions:</strong> [{node.reelStopPositions?.join(', ')}]</span>
+                <span><strong>{t('cascade.reelSetIndex')}</strong> {node.reelsSetIndex ?? '—'}</span>
+                <span><strong>{t('cascade.stopPositions')}</strong> [{node.reelStopPositions?.join(', ')}]</span>
               </div>
 
               <button className="toggle-btn" onClick={() => setPayoutOpen(o => !o)}>
-                {payoutOpen ? '▾' : '▸'} payoutData ({node.payoutData?.length ?? 0} entries)
+                {payoutOpen ? '▾' : '▸'} {t('cascade.payoutData', { n: node.payoutData?.length ?? 0 })}
               </button>
               {payoutOpen && (
                 <JsonView data={node.payoutData ?? []} />
@@ -595,12 +907,13 @@ function CascadeCard({ node, index }: { node: SlotGameDto; index: number }) {
 }
 
 function SpinSummary({ result }: { result: SlotGameDto[] }) {
+  const { t } = useTranslation()
   const root = result[0]
   return (
     <div className="summary-bar">
-      <span>Cascade depth: <strong>{result.length}</strong></span>
-      <span>Total payout: <strong>{root?.cumulativeWinAmount?.toFixed(2) ?? '—'}</strong></span>
-      <span>Stake multiplier: <strong>{root ? (root.cumulativeWinAmount / 1).toFixed(2) : '—'}×</strong></span>
+      <span>{t('spin.summary.depth')}: <strong>{result.length}</strong></span>
+      <span>{t('spin.summary.totalPayout')}: <strong>{root?.cumulativeWinAmount?.toFixed(2) ?? '—'}</strong></span>
+      <span>{t('spin.summary.stakeMult')}: <strong>{root ? (root.cumulativeWinAmount / 1).toFixed(2) : '—'}×</strong></span>
     </div>
   )
 }
@@ -608,6 +921,7 @@ function SpinSummary({ result }: { result: SlotGameDto[] }) {
 // ── Tabs ────────────────────────────────────────────────────────────────────
 
 function SpinTab({ active }: { active: boolean }) {
+  const { t } = useTranslation()
   const [stake, setStake] = useState('1.00')
   const [result, setResult] = useState<SlotGameDto[] | null>(null)
   const [loading, setLoading] = useState(false)
@@ -631,13 +945,24 @@ function SpinTab({ active }: { active: boolean }) {
     <div>
       <div className="controls">
         <label>
-          Stake
+          {t('common.stake')}
           <input type="number" value={stake} step="0.20" min="0.20" max="100"
             onChange={e => setStake(e.target.value)} />
         </label>
         <button className="btn-primary" onClick={spin} disabled={loading}>
-          {loading ? 'Spinning…' : 'Spin'}
+          {loading ? t('spin.buttonLoading') : t('spin.button')}
         </button>
+      </div>
+
+      <div className="sim-hint">
+        <span className="sim-hint-title">{t('spin.hintTitle')}</span>
+        <span className="sim-hint-item sim-hint-item-block">
+          {t('spin.hintBody')}
+        </span>
+        <span className="sim-hint-item sim-hint-item-block">
+          {t('spin.hintStake')}
+        </span>
+        <CurlHint url={`${apiOrigin()}/slot/spin?stake=${stake || '1.00'}`} />
       </div>
 
       {error && <div className="error">{error}</div>}
@@ -646,7 +971,7 @@ function SpinTab({ active }: { active: boolean }) {
         <>
           <SpinSummary result={result} />
           {result.map((node, i) => (
-            <CascadeCard key={i} node={node} index={i} />
+            <CascadeCard key={i} node={node} index={i} isLast={i === result.length - 1} sequenceTotal={result[0]?.cumulativeWinAmount} />
           ))}
         </>
       )}
@@ -655,6 +980,7 @@ function SpinTab({ active }: { active: boolean }) {
 }
 
 function StatsTab({ active }: { active: boolean }) {
+  const { t } = useTranslation()
   // Run-harness limits come from the backend (GET /slot/sim-config) so the cap lives in one place.
   // FALLBACK keeps the tab usable before the fetch resolves or if it fails.
   const FALLBACK: SimulatorConfig = {
@@ -677,11 +1003,10 @@ function StatsTab({ active }: { active: boolean }) {
     const n = parseInt(spins, 10)
     if (!Number.isFinite(n) || n < cfg.minSpins || n > cfg.maxSpins) {
       setParSheet(null)
-      setError(
-        `Spins must be between ${cfg.minSpins.toLocaleString()} and ${cfg.maxSpins.toLocaleString()}. ` +
-        `A simulation at the maximum takes on the order of a minute, so larger runs are rejected ` +
-        `before they start so the server isn't tied up.`
-      )
+      setError(t('stats.error.range', {
+        min: cfg.minSpins.toLocaleString(),
+        max: cfg.maxSpins.toLocaleString(),
+      }))
       return
     }
     setLoading(true); setError(null); setParSheet(null)
@@ -701,18 +1026,44 @@ function StatsTab({ active }: { active: boolean }) {
     <div>
       <div className="controls">
         <label>
-          Spins
-          <input type="number" value={spins} min={cfg.minSpins} max={cfg.maxSpins} step="100000"
-            onChange={e => setSpins(e.target.value)} />
+          {t('stats.spins')}
+          <input type="text" inputMode="numeric" value={spins ? Number(spins).toLocaleString() : ''}
+            onChange={e => setSpins(e.target.value.replace(/\D/g, ''))} />
         </label>
         <label>
-          Stake
+          {t('common.stake')}
           <input type="number" value={stake} step="0.20" min="0.20" max="100"
             onChange={e => setStake(e.target.value)} />
         </label>
         <button className="btn-primary" onClick={run} disabled={loading}>
-          {loading ? 'Simulating…' : 'Run Simulation'}
+          {loading ? t('stats.buttonLoading') : t('stats.button')}
         </button>
+      </div>
+
+      <div className="sim-hint">
+        <span className="sim-hint-title">{t('stats.fieldsTitle')}</span>
+        <span className="sim-hint-item sim-hint-item-block">
+          {t('stats.fieldsSpins', { min: cfg.minSpins.toLocaleString(), max: cfg.maxSpins.toLocaleString() })}
+        </span>
+        <span className="sim-hint-item sim-hint-item-block">
+          {t('stats.fieldsStake')}
+        </span>
+      </div>
+
+      <div className="sim-hint">
+        <span className="sim-hint-title">{t('stats.runTimeTitle')}</span>
+        <span className="sim-hint-item"><strong>100k</strong> ≈ 1s</span>
+        <span className="sim-hint-item"><strong>500k</strong> ≈ 6s</span>
+        <span className="sim-hint-item"><strong>1M</strong> ≈ 12s</span>
+        <span className="sim-hint-item"><strong>5M</strong> ≈ 1 min</span>
+        <span className="sim-hint-divider" />
+        <span className="sim-hint-title sim-hint-title--parallel">{t('stats.runTimeParallelTitle', { threads: simConfig?.effectiveThreadCount ?? '?' })}</span>
+        <span className="sim-hint-item"><strong>100k</strong> ≈ 0.1s</span>
+        <span className="sim-hint-item"><strong>500k</strong> ≈ 0.5s</span>
+        <span className="sim-hint-item"><strong>1M</strong> ≈ 1s</span>
+        <span className="sim-hint-item"><strong>5M</strong> ≈ 8s</span>
+        <span className="sim-hint-note">{t('stats.runTimeNote', { threads: simConfig?.effectiveThreadCount ?? '?' })}</span>
+        <CurlHint url={`${apiOrigin()}/slot/par-sheet?spins=${spins || '1000000'}&stake=${stake || '1.00'}`} />
       </div>
 
       {error && <div className="error">{error}</div>}
@@ -723,6 +1074,7 @@ function StatsTab({ active }: { active: boolean }) {
 }
 
 function SequenceTab({ active }: { active: boolean }) {
+  const { t } = useTranslation()
   const [stake, setStake] = useState('1.00')
   const [sequence, setSequence] = useState('')
   const [result, setResult] = useState<PredefinedSequenceResponse | null>(null)
@@ -748,18 +1100,48 @@ function SequenceTab({ active }: { active: boolean }) {
     <div>
       <div className="controls">
         <label>
-          Stake
+          {t('common.stake')}
           <input type="number" value={stake} step="0.20" min="0.20" max="100"
             onChange={e => setStake(e.target.value)} />
         </label>
         <label>
-          Sequence <small>(comma-separated integers)</small>
+          {t('sequence.label')} <small>{t('sequence.labelHint')}</small>
           <input type="text" value={sequence} placeholder="3,7,2,5,1,4,8,0,6,9"
             onChange={e => setSequence(e.target.value)} style={{ width: '320px' }} />
         </label>
         <button className="btn-primary" onClick={run} disabled={loading || !sequence.trim()}>
-          {loading ? 'Running…' : 'Run Sequence'}
+          {loading ? t('sequence.buttonLoading') : t('sequence.button')}
         </button>
+      </div>
+
+      <div className="sim-hint">
+        <span className="sim-hint-title">{t('sequence.hintTitle')}</span>
+        <span className="sim-hint-item sim-hint-item-block">
+          {t('sequence.hintBody')}
+        </span>
+        <CurlHint url={`${apiOrigin()}/slot/spin/sequence?stake=${stake || '1.00'}&sequence=${(sequence || '3,7,2,5,1,4').replace(/,/g, '_')}`} />
+      </div>
+
+      <div className="example-section">
+        <div className="example-section-head">
+          <span className="sim-hint-title">{t('sequence.examplesTitle')}</span>
+          <span className="example-section-note">
+            {t('sequence.examplesNote')}
+          </span>
+        </div>
+        <div className="example-grid">
+          {SEQUENCE_EXAMPLES.map((ex, i) => (
+            <div key={i} className="example-card">
+              <div className="example-title">{t(`sequence.ex.${ex.key}.title`)}</div>
+              <div className="example-desc">{t(`sequence.ex.${ex.key}.description`)}</div>
+              <div className="example-stats">{t(`sequence.ex.${ex.key}.stats`)}</div>
+              <div className="example-seq">{ex.sequence}</div>
+              <button className="btn-primary example-load" onClick={() => setSequence(ex.sequence)}>
+                {t('sequence.load')}
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
 
       {error && <div className="error">{error}</div>}
@@ -767,15 +1149,15 @@ function SequenceTab({ active }: { active: boolean }) {
       {result && (
         <>
           <div className="summary-bar">
-            <span>RNG calls: <strong>{result.totalRNGCallsMade}</strong></span>
-            <span>Sequence consumed: <strong>{result.predefinedRNGConsumed}</strong></span>
-            <span>Remaining: <strong>{result.predefinedRNGRemaining}</strong></span>
-            <span>Random fallback: <strong>{result.randomRNGUsed}</strong></span>
-            <span>Exhausted: <strong>{result.sequenceExhausted ? 'yes' : 'no'}</strong></span>
+            <span>{t('sequence.summary.rngCalls')}: <strong>{result.totalRNGCallsMade}</strong></span>
+            <span>{t('sequence.summary.consumed')}: <strong>{result.predefinedRNGConsumed}</strong></span>
+            <span>{t('sequence.summary.remaining')}: <strong>{result.predefinedRNGRemaining}</strong></span>
+            <span>{t('sequence.summary.randomFallback')}: <strong>{result.randomRNGUsed}</strong></span>
+            <span>{t('sequence.summary.exhausted')}: <strong>{result.sequenceExhausted ? t('common.yes') : t('common.no')}</strong></span>
           </div>
 
           {result.spinResults?.map((node, i) => (
-            <CascadeCard key={i} node={node} index={i} />
+            <CascadeCard key={i} node={node} index={i} isLast={i === (result.spinResults?.length ?? 0) - 1} sequenceTotal={result.spinResults?.[0]?.cumulativeWinAmount} />
           ))}
         </>
       )}
@@ -784,6 +1166,7 @@ function SequenceTab({ active }: { active: boolean }) {
 }
 
 function SettingsTab({ active }: { active: boolean }) {
+  const { t } = useTranslation()
   const [result, setResult] = useState<SettingsDto | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -806,8 +1189,19 @@ function SettingsTab({ active }: { active: boolean }) {
     <div>
       <div className="controls">
         <button className="btn-primary" onClick={load} disabled={loading}>
-          {loading ? 'Loading…' : 'Get Settings'}
+          {loading ? t('settings.buttonLoading') : t('settings.button')}
         </button>
+      </div>
+
+      <div className="sim-hint">
+        <span className="sim-hint-title">{t('settings.hintTitle')}</span>
+        <span className="sim-hint-item sim-hint-item-block">
+          {t('settings.hintBody')}
+        </span>
+        <span className="sim-hint-item sim-hint-item-block">
+          {t('settings.hintInternal')}
+        </span>
+        <CurlHint url={`${apiOrigin()}/slot/settings`} />
       </div>
 
       {error && <div className="error">{error}</div>}
@@ -815,7 +1209,7 @@ function SettingsTab({ active }: { active: boolean }) {
       {result && (
         <>
           <button className="btn-raw-json" onClick={() => setRawMode(m => !m)}>
-            {rawMode ? '⬅ Structured View' : '{ } Raw JSON'}
+            {rawMode ? t('common.structuredView') : t('common.rawJson')}
           </button>
           <JsonView data={result} raw={rawMode} />
         </>
@@ -827,140 +1221,142 @@ function SettingsTab({ active }: { active: boolean }) {
 // ── Help ────────────────────────────────────────────────────────────────────
 
 function HelpTab() {
+  const { t } = useTranslation()
   return (
     <div className="help-tab">
 
       <section className="help-section">
-        <h2>Tabs</h2>
+        <h2>{t('help.tabs.title')}</h2>
         <div className="help-grid">
-          <div className="help-item"><span className="help-term">Spin</span><span className="help-desc">Fire a single random spin at a chosen stake. Displays the full cascade tree — Base Spin plus any Cascade 1, 2, … levels triggered by the Reactor mechanic.</span></div>
-          <div className="help-item"><span className="help-term">Simulation</span><span className="help-desc">Run N spins in bulk and render the full par sheet: RTP, hold, volatility, median/variance, hit and win rates, payout and stake-multiplier distributions, per-symbol and per-bonus hit rates, and cascade-depth distribution. Press Enter in an input to run.</span></div>
-          <div className="help-item"><span className="help-term">Sequence</span><span className="help-desc">Provide a comma-separated list of integers used as the RNG seed sequence. Useful for reproducing a specific spin outcome deterministically.</span></div>
-          <div className="help-item"><span className="help-term">Settings</span><span className="help-desc">Load the full math config from the server: grid dimensions, tile IDs, pay table, reel strips, allowed bet sizes, and more.</span></div>
+          <div className="help-item"><span className="help-term">{t('help.tabs.spin.term')}</span><span className="help-desc">{t('help.tabs.spin.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.tabs.sim.term')}</span><span className="help-desc">{t('help.tabs.sim.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.tabs.sequence.term')}</span><span className="help-desc">{t('help.tabs.sequence.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.tabs.settings.term')}</span><span className="help-desc">{t('help.tabs.settings.desc')}</span></div>
         </div>
       </section>
 
       <section className="help-section">
-        <h2>Cascade Card</h2>
+        <h2>{t('help.cascade.title')}</h2>
         <div className="help-grid">
-          <div className="help-item"><span className="help-term">Base Spin</span><span className="help-desc">The initial screen draw from the reel strips. Recursion level 0.</span></div>
-          <div className="help-item"><span className="help-term">Cascade N</span><span className="help-desc">Each subsequent Reactor chain reaction after winning symbols explode and new symbols fill in. Recursion level N.</span></div>
-          <div className="help-item"><span className="help-term">Win</span><span className="help-desc">Win amount for this level only.</span></div>
-          <div className="help-item"><span className="help-term">Accumulated</span><span className="help-desc">Running total of wins from Base Spin up to and including this level.</span></div>
-          <div className="help-item"><span className="help-term">Total Payout</span><span className="help-desc">Grand total win across all cascade levels (shown on Base Spin card only).</span></div>
-          <div className="help-item"><span className="help-term">Reel Stop Positions</span><span className="help-desc">The random stop index drawn for each reel. The 5 symbols shown on that reel are read from [stop … stop+4] on the reel strip (wrapping).</span></div>
-          <div className="help-item"><span className="help-term">payoutData</span><span className="help-desc">List of contact objects — one per winning symbol type. Each entry describes which positions matched, the base payout, local multiplier, and final payout for that symbol.</span></div>
-          <div className="help-item"><span className="help-term">{'{ } Raw JSON'}</span><span className="help-desc">Toggle between structured tree view and the raw JSON exactly as the server returns it for this cascade level.</span></div>
-          <div className="help-item"><span className="help-term">▸ payoutData</span><span className="help-desc">Expand/collapse the payout contact list for this level.</span></div>
+          <div className="help-item"><span className="help-term">{t('help.cascade.base.term')}</span><span className="help-desc">{t('help.cascade.base.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.cascade.cascadeN.term')}</span><span className="help-desc">{t('help.cascade.cascadeN.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.cascade.win.term')}</span><span className="help-desc">{t('help.cascade.win.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.cascade.accumulated.term')}</span><span className="help-desc">{t('help.cascade.accumulated.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.cascade.cumulative.term')}</span><span className="help-desc">{t('help.cascade.cumulative.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.cascade.totalPayout.term')}</span><span className="help-desc">{t('help.cascade.totalPayout.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.cascade.stops.term')}</span><span className="help-desc">{t('help.cascade.stops.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.cascade.payoutData.term')}</span><span className="help-desc">{t('help.cascade.payoutData.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.cascade.rawJson.term')}</span><span className="help-desc">{t('help.cascade.rawJson.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.cascade.payoutToggle.term')}</span><span className="help-desc">{t('help.cascade.payoutToggle.desc')}</span></div>
         </div>
       </section>
 
       <section className="help-section">
-        <h2>Symbols</h2>
+        <h2>{t('help.symbols.title')}</h2>
         <div className="help-grid">
           <div className="help-item">
             <span className="help-swatches">
-              <span className="sym" title="Blue Gem">1</span>
-              <span className="sym" title="Green Gem">2</span>
-              <span className="sym" title="Yellow Gem">3</span>
-              <span className="sym" title="Purple Gem">4</span>
-              <span className="sym" title="Red Gem">5</span>
+              <span className="sym" title={t('symbols.1')}>1</span>
+              <span className="sym" title={t('symbols.2')}>2</span>
+              <span className="sym" title={t('symbols.3')}>3</span>
+              <span className="sym" title={t('symbols.4')}>4</span>
+              <span className="sym" title={t('symbols.5')}>5</span>
             </span>
-            <span className="help-desc"><strong>Junior Tiles (1–5)</strong> — Blue, Green, Yellow, Purple, Red Gem. Lowest-paying standard symbols (blue border).</span>
+            <span className="help-desc">{t('help.symbols.junior')}</span>
           </div>
           <div className="help-item">
             <span className="help-swatches">
-              <span className="sym" title="Goblet">6</span>
-              <span className="sym" title="Ring">7</span>
-              <span className="sym" title="Hourglass">8</span>
-              <span className="sym" title="Crown">9</span>
+              <span className="sym" title={t('symbols.6')}>6</span>
+              <span className="sym" title={t('symbols.7')}>7</span>
+              <span className="sym" title={t('symbols.8')}>8</span>
+              <span className="sym" title={t('symbols.9')}>9</span>
             </span>
-            <span className="help-desc"><strong>Senior Tiles (6–9)</strong> — Goblet, Ring, Hourglass, Crown. Higher-paying standard symbols (gold border).</span>
+            <span className="help-desc">{t('help.symbols.senior')}</span>
           </div>
           <div className="help-item">
             <span className="help-swatches">
-              <span className="sym" title="Zeus">10</span>
+              <span className="sym" title={t('symbols.10')}>10</span>
             </span>
-            <span className="help-desc"><strong>Zeus (10)</strong> — Scatter (red border). Pays anywhere on the screen and triggers the Free Spins bonus when enough land.</span>
+            <span className="help-desc">{t('help.symbols.zeus')}</span>
           </div>
           <div className="help-item">
             <span className="help-swatches">
-              <span className="sym sym-multiplier sym-id-11" title="Green Sphere Multiplier">
+              <span className="sym sym-multiplier sym-id-11" title={t('symbols.11')}>
                 <span className="sym-mul-id">11</span><span className="sym-mul-val">×5</span>
               </span>
-              <span className="sym sym-multiplier sym-id-12" title="Blue Sphere Multiplier">
+              <span className="sym sym-multiplier sym-id-12" title={t('symbols.12')}>
                 <span className="sym-mul-id">12</span><span className="sym-mul-val">×8</span>
               </span>
-              <span className="sym sym-multiplier sym-id-13" title="Purple Sphere Multiplier">
+              <span className="sym sym-multiplier sym-id-13" title={t('symbols.13')}>
                 <span className="sym-mul-id">13</span><span className="sym-mul-val">×20</span>
               </span>
-              <span className="sym sym-multiplier sym-id-14" title="Red Sphere Multiplier">
+              <span className="sym sym-multiplier sym-id-14" title={t('symbols.14')}>
                 <span className="sym-mul-id">14</span><span className="sym-mul-val">×50</span>
               </span>
             </span>
-            <span className="help-desc"><strong>Sphere Multipliers (11–14)</strong> — Green, Blue, Purple, Red. They do not form winning combinations; each carries a multiplier value shown as <code>×N</code> beneath its ID. All sphere values visible when the Reactor sequence ends are summed and applied to that sequence's total win.</span>
+            <span className="help-desc">{t('help.symbols.spheres')}</span>
           </div>
         </div>
       </section>
 
       <section className="help-section">
-        <h2>Grid Decorations</h2>
+        <h2>{t('help.decor.title')}</h2>
         <div className="help-grid">
           <div className="help-item">
             <span className="help-swatches">
-              <span className="sym sym-id-9 sym-win" title="Winning symbol">9</span>
+              <span className="sym sym-id-9 sym-win" title={t('symbols.9')}>9</span>
             </span>
-            <span className="help-desc"><strong>Winning combination</strong> — cells that form a paying contact at this cascade level are outlined with a bright pulsing ring. Positions are taken from the level's <code>payoutData</code> contacts.</span>
+            <span className="help-desc">{t('help.decor.win')}</span>
           </div>
           <div className="help-item">
             <span className="help-swatches">
-              <span className="sym sym-multiplier sym-id-14" title="Spawned multiplier">
+              <span className="sym sym-multiplier sym-id-14" title={t('symbols.14')}>
                 <span className="sym-mul-id">14</span><span className="sym-mul-val">×50</span>
               </span>
             </span>
-            <span className="help-desc"><strong>Spawned multiplier</strong> — a sphere that landed on this spin/cascade, showing its rolled value <code>×N</code>. A <code>?</code> instead of a value means the value has not been resolved yet for that step.</span>
+            <span className="help-desc">{t('help.decor.spawned')}</span>
           </div>
           <div className="help-item">
             <span className="help-swatches">
-              <span className="sym sym-multiplier sym-id-13 sym-held" title="Held multiplier">
+              <span className="sym sym-multiplier sym-id-13 sym-held" title={t('symbols.13')}>
                 <span className="sym-mul-id">13</span><span className="sym-mul-val">×20</span><span className="sym-mul-held">held</span>
               </span>
             </span>
-            <span className="help-desc"><strong>Held multiplier (carried over)</strong> — a sphere retained from a previous cascade. Rendered dimmed, with a dashed border and a <code>held</code> tag, to distinguish it from a sphere newly spawned on the current step.</span>
+            <span className="help-desc">{t('help.decor.held')}</span>
           </div>
         </div>
       </section>
 
       <section className="help-section">
-        <h2>payout Contact Fields</h2>
+        <h2>{t('help.contact.title')}</h2>
         <div className="help-grid">
-          <div className="help-item"><span className="help-term">payoutSymbolId</span><span className="help-desc">The symbol ID that generated this win entry.</span></div>
-          <div className="help-item"><span className="help-term">contactSize</span><span className="help-desc">Total count of matching symbols found on screen for this contact.</span></div>
-          <div className="help-item"><span className="help-term">contact1DimPos</span><span className="help-desc">Flat list of all matching symbol positions encoded as reel × rows + row.</span></div>
-          <div className="help-item"><span className="help-term">contact2DimPos</span><span className="help-desc">Same positions as a 2D list indexed by reel — easier to see which reels contributed.</span></div>
-          <div className="help-item"><span className="help-term">contact1DimSym / contact2DimSym</span><span className="help-desc">The actual symbol IDs at the matched positions (mirrors the pos arrays).</span></div>
-          <div className="help-item"><span className="help-term">singularPayout</span><span className="help-desc">Base win from the pay table for this contact size × stake, before the combined sphere multiplier is applied.</span></div>
-          <div className="help-item"><span className="help-term">multipliedPayout</span><span className="help-desc">Final win for this contact after the combined sphere multiplier is applied. Equal to singularPayout until the multiplier is resolved at the last Reactor step of the sequence.</span></div>
-          <div className="help-item"><span className="help-term">globalMultiplier</span><span className="help-desc">Combined multiplier applied across the whole contacts set — the sum of all sphere values on screen at the end of the sequence (1.0 when no spheres are present).</span></div>
+          <div className="help-item"><span className="help-term">payoutSymbolId</span><span className="help-desc">{t('help.contact.payoutSymbolId.desc')}</span></div>
+          <div className="help-item"><span className="help-term">contactSize</span><span className="help-desc">{t('help.contact.contactSize.desc')}</span></div>
+          <div className="help-item"><span className="help-term">contact1DimPos</span><span className="help-desc">{t('help.contact.pos1.desc')}</span></div>
+          <div className="help-item"><span className="help-term">contact2DimPos</span><span className="help-desc">{t('help.contact.pos2.desc')}</span></div>
+          <div className="help-item"><span className="help-term help-term-multi">contact1DimSym<br />contact2DimSym</span><span className="help-desc">{t('help.contact.sym.desc')}</span></div>
+          <div className="help-item"><span className="help-term">singularPayout</span><span className="help-desc">{t('help.contact.singularPayout.desc')}</span></div>
+          <div className="help-item"><span className="help-term">multipliedPayout</span><span className="help-desc">{t('help.contact.multipliedPayout.desc')}</span></div>
+          <div className="help-item"><span className="help-term">globalMultiplier</span><span className="help-desc">{t('help.contact.globalMultiplier.desc')}</span></div>
         </div>
       </section>
 
       <section className="help-section">
-        <h2>Reactor Mechanic</h2>
+        <h2>{t('help.reactor.title')}</h2>
         <div className="help-grid">
-          <div className="help-item"><span className="help-term">REROLL mode</span><span className="help-desc">After a win, winning symbol positions explode. Each empty position is independently re-drawn from a random stop on a randomly selected reel — not a continuation of the previous strip sequence.</span></div>
-          <div className="help-item"><span className="help-term">minMatch</span><span className="help-desc">Minimum number of the same symbol on screen required to register a win (currently 8).</span></div>
-          <div className="help-item"><span className="help-term">INTERVAL_BASED payTable</span><span className="help-desc">Win lookup uses floor-entry: contactSize is rounded down to the nearest threshold key (8, 10, 12, 16). A contact of 11 pays the same as 10.</span></div>
+          <div className="help-item"><span className="help-term">{t('help.reactor.reroll.term')}</span><span className="help-desc">{t('help.reactor.reroll.desc')}</span></div>
+          <div className="help-item"><span className="help-term">minMatch</span><span className="help-desc">{t('help.reactor.minMatch.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.reactor.payTable.term')}</span><span className="help-desc">{t('help.reactor.payTable.desc')}</span></div>
         </div>
       </section>
 
       <section className="help-section">
-        <h2>Bonuses</h2>
+        <h2>{t('help.bonuses.title')}</h2>
         <div className="help-grid">
-          <div className="help-item"><span className="help-term">1 · Sphere Multiplier</span><span className="help-desc">Sphere symbols (11–14) spawn during spins and cascades; their combined value multiplies the sequence win. Each bonus is individually toggleable in the math config.</span></div>
-          <div className="help-item"><span className="help-term">2 · Free Spins</span><span className="help-desc">Awarded when enough Zeus scatters land. A dedicated free-spins round with its own reels and a running multiplier.</span></div>
-          <div className="help-item"><span className="help-term">3 · Retriggers</span><span className="help-desc">Additional free spins awarded by further scatters landing during the Free Spins round.</span></div>
-          <div className="help-item"><span className="help-term">Par sheet</span><span className="help-desc">The Simulation tab reports per-bonus hit rate, RTP contribution and payout distribution for each enabled bonus (by its ID above). A disabled bonus is omitted.</span></div>
+          <div className="help-item"><span className="help-term">{t('help.bonuses.mult.term')}</span><span className="help-desc">{t('help.bonuses.mult.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.bonuses.fs.term')}</span><span className="help-desc">{t('help.bonuses.fs.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.bonuses.retrig.term')}</span><span className="help-desc">{t('help.bonuses.retrig.desc')}</span></div>
+          <div className="help-item"><span className="help-term">{t('help.bonuses.parsheet.term')}</span><span className="help-desc">{t('help.bonuses.parsheet.desc')}</span></div>
         </div>
       </section>
 
@@ -971,19 +1367,29 @@ function HelpTab() {
 
 
 export default function App() {
+  const { t } = useTranslation()
   const [tab, setTab] = useState<Tab>('spin')
+
+  const tabLabel: Record<Tab, string> = {
+    spin: t('nav.spin'), stats: t('nav.stats'), sequence: t('nav.sequence'),
+    settings: t('nav.settings'), help: t('nav.help'),
+  }
 
   return (
     <div className="app">
       <header className="app-header">
-        <h1><img src="/favicon.png" alt="" style={{ width: 22, height: 22, marginRight: 2, verticalAlign: 'middle' }} />Gatez of Olympus <span className="subtitle">Dev Lab</span></h1>
+        <h1><img src="/favicon.png" alt="" style={{ width: 22, height: 22, marginRight: 2, verticalAlign: 'middle' }} />{t('header.title')} <span className="subtitle">{t('header.subtitle')}</span></h1>
         <nav className="tabs">
-          {(['spin', 'stats', 'sequence', 'settings', 'help'] as Tab[]).map(t => (
-            <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
-              {t === 'spin' ? 'Spin' : t === 'stats' ? 'Simulation' : t === 'sequence' ? 'Sequence' : t === 'settings' ? 'Settings' : 'Help'}
+          {(['spin', 'stats', 'sequence', 'settings', 'help'] as Tab[]).map(tb => (
+            <button key={tb} className={`tab ${tab === tb ? 'active' : ''}`} onClick={() => setTab(tb)}>
+              {tabLabel[tb]}
             </button>
           ))}
         </nav>
+        <div className="header-controls">
+          <LanguageSwitcher />
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="app-main">

@@ -99,6 +99,8 @@ export interface SimulatorConfig {
   minSpins: number
   defaultParSheetSpins: number
   defaultStake: number
+  threadCount: number
+  effectiveThreadCount: number
 }
 
 export interface PredefinedSequenceResponse {

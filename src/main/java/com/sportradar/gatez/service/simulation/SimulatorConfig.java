@@ -78,6 +78,19 @@ public class SimulatorConfig implements Serializable {
      */
     private List<VolatilityTier> volatilityTiers;
 
+    /**
+     * Number of worker threads for parallel simulation.
+     * {@code -1} → auto: use all available processors ({@link Runtime#availableProcessors()}).
+     * {@code 1} → single-threaded (disables parallelism).
+     * Any positive value → that exact thread count.
+     */
+    private int threadCount;
+
+    /** Resolved thread count exposed to clients: auto-detected value when threadCount == -1. */
+    public int getEffectiveThreadCount() {
+        return threadCount > 0 ? threadCount : Runtime.getRuntime().availableProcessors();
+    }
+
     /** One volatility classification band: an inclusive std-dev upper bound and its label. */
     @Getter
     @Setter

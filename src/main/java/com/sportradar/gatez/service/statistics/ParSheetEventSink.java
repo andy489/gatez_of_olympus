@@ -86,6 +86,16 @@ public class ParSheetEventSink {
         return scatterCountHits;
     }
 
+    /** Merge all counters from {@code other} into this sink (called after parallel partition completes). */
+    public void merge(ParSheetEventSink other) {
+        other.eventHits.forEach((k, v) -> eventHits.merge(k, v, Long::sum));
+        other.eventRtp.forEach((k, v) -> eventRtp.merge(k, v, Double::sum));
+        other.lockedSphereCountHits.forEach((k, v) -> lockedSphereCountHits.merge(k, v, Long::sum));
+        other.scatterCountHits.forEach((k, v) -> scatterCountHits.merge(k, v, Long::sum));
+        other.bonusDetails.forEach((id, detail) ->
+                bonusDetails.computeIfAbsent(id, k -> new BonusDetail(payoutBucketer)).merge(detail));
+    }
+
     /** Per-bonus payout distribution + running avg/median of payout stake-multiplier. */
     public static class BonusDetail {
         private final PayoutBucketer payoutBucketer;
@@ -117,6 +127,13 @@ public class ParSheetEventSink {
 
         public long[] payoutHits() {
             return payoutHits;
+        }
+
+        void merge(BonusDetail other) {
+            stakeMult.merge(other.stakeMult);
+            for (int i = 0; i < payoutHits.length; i++) {
+                payoutHits[i] += other.payoutHits[i];
+            }
         }
     }
 }

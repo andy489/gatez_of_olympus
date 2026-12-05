@@ -146,4 +146,51 @@ public class RunningStat {
     public double winRate() {
         return (double) winsCount / (double) n;
     }
+
+    /**
+     * Merge another {@code RunningStat} into this one.
+     * Welford mean/variance are combined using the parallel formula:
+     * combined mean = (n1*m1 + n2*m2) / (n1+n2);
+     * combined M2   = M2a + M2b + delta^2 * n1*n2 / (n1+n2).
+     * Heaps are merged by re-inserting all elements from {@code other}.
+     */
+    public void merge(RunningStat other) {
+        if (other.n == 0) return;
+
+        if (this.maxStakeMultiplier < other.maxStakeMultiplier) {
+            this.maxStakeMultiplier = other.maxStakeMultiplier;
+        }
+        this.hitsCount += other.hitsCount;
+        this.winsCount += other.winsCount;
+
+        if (this.n == 0) {
+            this.n       = other.n;
+            this.mNewMean = other.mNewMean;
+            this.mOldMean = other.mOldMean;
+            this.mNewSd   = other.mNewSd;
+            this.mOldSd   = other.mOldSd;
+        } else {
+            long combined = (long) this.n + other.n;
+            double delta = other.mNewMean - this.mNewMean;
+            double newMean = (this.mNewMean * this.n + other.mNewMean * other.n) / combined;
+            double newM2   = this.mNewSd + other.mNewSd
+                    + delta * delta * ((double) this.n * other.n / combined);
+            this.n       = (int) combined;
+            this.mNewMean = newMean;
+            this.mOldMean = newMean;
+            this.mNewSd   = newM2;
+            this.mOldSd   = newM2;
+        }
+
+        if (median && other.median) {
+            mergeHeaps(this.maxHeap, this.minHeap, other.maxHeap, other.minHeap);
+            mergeHeaps(this.winMaxHeap, this.winMinHeap, other.winMaxHeap, other.winMinHeap);
+        }
+    }
+
+    private static void mergeHeaps(PriorityQueue<Double> maxH, PriorityQueue<Double> minH,
+                                   PriorityQueue<Double> srcMax, PriorityQueue<Double> srcMin) {
+        for (Double v : srcMax) pushMedian(maxH, minH, v);
+        for (Double v : srcMin) pushMedian(maxH, minH, v);
+    }
 }

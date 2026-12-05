@@ -57,6 +57,20 @@ public class ParSheetStats {
         stakeMultRtp[smInterval] += stakeMult;
     }
 
+    /**
+     * Initialise from pre-merged partition data (parallel simulation path). Called instead of
+     * repeated {@link #observeTotal} calls — the per-spin histogram arrays were accumulated in each
+     * partition and merged by the caller, so we just adopt them directly.
+     */
+    public void initFromMergedPartitions(RunningStat mergedStat,
+                                         long[] mergedStakeMultHits, double[] mergedStakeMultRtp,
+                                         long[] mergedPayoutHits) {
+        this.iterations = mergedStat.getN();
+        System.arraycopy(mergedStakeMultHits, 0, this.stakeMultHits, 0, Math.min(mergedStakeMultHits.length, this.stakeMultHits.length));
+        System.arraycopy(mergedStakeMultRtp,  0, this.stakeMultRtp,  0, Math.min(mergedStakeMultRtp.length,  this.stakeMultRtp.length));
+        System.arraycopy(mergedPayoutHits,    0, this.payoutHits,    0, Math.min(mergedPayoutHits.length,    this.payoutHits.length));
+    }
+
     public ParSheetDto toDto(RunningStat runningStat, String timeElapsed) {
         double rtp = runningStat.mean();
         ParSheetDto dto = new ParSheetDto()

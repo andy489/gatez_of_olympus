@@ -21,8 +21,11 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.ForkJoinTask;
 
 import static com.sportradar.gatez.service.gamelogic.core.util.HelperGameLogicMethods.roundToPrecision;
 
@@ -83,39 +86,88 @@ public class SlotService {
     }
 
     public Optional<ParSheetDto> runParSheet(Integer spins, Double stake) {
+        int nThreads = simulatorConfig.getThreadCount() > 0
+                ? simulatorConfig.getThreadCount()
+                : Runtime.getRuntime().availableProcessors();
 
-        RNG rng = rngProvider.getObject();
-        RunningStat runningStat = new RunningStat(true);
-        // One shared payout bucketer feeds both the overall and per-bonus distributions, so they
-        // bucket identically. Both schemes are config-driven (simulator-config.json).
         PayoutBucketer payoutBucketer = new PayoutBucketer(simulatorConfig.getPayoutBucketEdges());
         StakeMultiplierBucketer stakeMultBucketer =
                 new StakeMultiplierBucketer(simulatorConfig.getStakeMultiplierStops());
         VolatilityClassifier volatilityClassifier =
                 new VolatilityClassifier(simulatorConfig.getVolatilityTiers());
-        ParSheetEventSink sink = new ParSheetEventSink(payoutBucketer);
-        ParSheetStats parSheetStats =
-                new ParSheetStats(slotContext, stake, sink, payoutBucketer, stakeMultBucketer,
-                        volatilityClassifier);
 
+        // Distribute spins as evenly as possible; first (spins % nThreads) threads get one extra.
+        int base = spins / nThreads;
+        int remainder = spins % nThreads;
+
+        long startTime = System.currentTimeMillis();
+
+        ForkJoinPool pool = new ForkJoinPool(nThreads);
+        List<ForkJoinTask<PartitionResult>> tasks = new ArrayList<>(nThreads);
+        try {
+            for (int t = 0; t < nThreads; t++) {
+                int partitionSpins = base + (t < remainder ? 1 : 0);
+                if (partitionSpins == 0) continue;
+                RNG partitionRng = rngProvider.getObject();
+                PayoutBucketer pb = new PayoutBucketer(simulatorConfig.getPayoutBucketEdges());
+                tasks.add(pool.submit(() -> runPartition(partitionSpins, stake, partitionRng, pb, stakeMultBucketer)));
+            }
+
+            // Collect and merge all partition results into one sink + stat
+            RunningStat mergedStat = new RunningStat(true);
+            ParSheetEventSink mergedSink = new ParSheetEventSink(payoutBucketer);
+            long[] mergedSmHits = new long[stakeMultBucketer.bucketCount()];
+            double[] mergedSmRtp = new double[stakeMultBucketer.bucketCount()];
+            long[] mergedPayHits = new long[payoutBucketer.bucketCount()];
+
+            for (ForkJoinTask<PartitionResult> task : tasks) {
+                PartitionResult r = task.join();
+                mergedStat.merge(r.runningStat());
+                mergedSink.merge(r.sink());
+                for (int i = 0; i < mergedSmHits.length; i++) mergedSmHits[i] += r.stakeMultHits()[i];
+                for (int i = 0; i < mergedSmRtp.length;  i++) mergedSmRtp[i]  += r.stakeMultRtp()[i];
+                for (int i = 0; i < mergedPayHits.length; i++) mergedPayHits[i] += r.payoutHits()[i];
+            }
+
+            long totalTime = System.currentTimeMillis() - startTime;
+            ParSheetStats parSheetStats = new ParSheetStats(slotContext, stake, mergedSink,
+                    payoutBucketer, stakeMultBucketer, volatilityClassifier);
+            parSheetStats.initFromMergedPartitions(mergedStat, mergedSmHits, mergedSmRtp, mergedPayHits);
+
+            return Optional.of(parSheetStats.toDto(mergedStat, formatDuration(totalTime)));
+        } finally {
+            pool.shutdown();
+        }
+    }
+
+    private record PartitionResult(RunningStat runningStat, ParSheetEventSink sink,
+                                   long[] stakeMultHits, double[] stakeMultRtp, long[] payoutHits) {}
+
+    private PartitionResult runPartition(int spins, double stake, RNG rng,
+                                         PayoutBucketer payoutBucketer,
+                                         StakeMultiplierBucketer stakeMultBucketer) {
+        RunningStat runningStat = new RunningStat(true);
+        ParSheetEventSink sink = new ParSheetEventSink(payoutBucketer);
+        long[] smHits = new long[stakeMultBucketer.bucketCount()];
+        double[] smRtp = new double[stakeMultBucketer.bucketCount()];
+        long[] payHits = new long[payoutBucketer.bucketCount()];
         GatezOfOlympusSlotGame.PAR_SHEET_SINK.set(sink);
         try {
-            long startTime = System.currentTimeMillis();
             for (int i = 0; i < spins; i++) {
                 sink.newSpin();
                 GatezOfOlympusSlotGame game = GatezOfOlympusSlotGame.createWithRNG(rng, slotContext);
                 SlotGameDto mainSlotSpin = game.createMainSlotSpin(stake);
-
-                double stakeMultiplier = roundToPrecision(mainSlotSpin.getCumulativeWinAmount() / stake);
-                runningStat.push(stakeMultiplier);
-                parSheetStats.observeTotal(stakeMultiplier);
+                double sm = roundToPrecision(mainSlotSpin.getCumulativeWinAmount() / stake);
+                runningStat.push(sm);
+                payHits[payoutBucketer.bucketOf(sm)]++;
+                int smIdx = stakeMultBucketer.bucketOf(sm);
+                smHits[smIdx]++;
+                smRtp[smIdx] += sm;
             }
-            long totalTime = System.currentTimeMillis() - startTime;
-
-            return Optional.of(parSheetStats.toDto(runningStat, formatDuration(totalTime)));
         } finally {
             GatezOfOlympusSlotGame.PAR_SHEET_SINK.remove();
         }
+        return new PartitionResult(runningStat, sink, smHits, smRtp, payHits);
     }
 
     public PredefinedSequenceResponse spinWithPredefinedSequence(double stake, List<Object> sequence) {
