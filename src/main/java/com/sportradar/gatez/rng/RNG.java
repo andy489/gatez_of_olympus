@@ -105,7 +105,12 @@ public class RNG {
             }
         }
 
-        return -1;
+        // Floating-point accumulation can leave the cumulative sum a hair below randomValue even
+        // when randomValue < 1.0 (and nextDouble can in principle return values making the last
+        // bucket unreachable). Falling through used to return -1, which the callers pass straight
+        // into List.get(...) → IndexOutOfBoundsException. The last index is the correct bucket for
+        // any rounding shortfall.
+        return items.size() - 1;
     }
 
     public int getUniformIndex(List<Integer> items) {

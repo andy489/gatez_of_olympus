@@ -15,10 +15,18 @@ import java.util.TreeMap;
  *   1        Sphere Multiplier bonus
  *   2        Free Spins bonus
  *   3        Retriggers bonus
- *   100+     Symbol contact:  100 + symbolId*10 + intervalIndex
- *   300+     Multiplier spawn: 300 + symbolId*20 + valueIndex
- *   400+     Cascade level:   400 + min(level, MAX_CASCADE_LEVEL)
+ *   100+     Symbol contact:   SYMBOL_BASE     + symbolId*SYMBOL_STRIDE   + intervalKey
+ *   100000+  Multiplier spawn: MULTIPLIER_BASE + symbolId*MULTIPLIER_STRIDE + value
+ *   1000000+ Cascade level:    CASCADE_BASE    + min(level, MAX_CASCADE_LEVEL)
  * </pre>
+ *
+ * The strides must exceed the largest additive term they carry, or distinct (symbol, key) pairs
+ * alias onto the same id and the sink silently merges two par-sheet rows. {@code intervalKey} is the
+ * actual pay-table floor key (e.g. 8, 10, 12, 16 — NOT a 0-based ordinal), which reaches 16, and the
+ * scatter symbol's keys reach 7; {@code value} is a raw multiplier value which reaches 250. Hence
+ * SYMBOL_STRIDE (20) clears the max interval key and MULTIPLIER_STRIDE (1000) clears the max value,
+ * with SYMBOL_BASE/MULTIPLIER_BASE/CASCADE_BASE spaced three orders of magnitude apart so the ranges
+ * never overlap. {@code ParSheetEventIdsTest} asserts injectivity across the live pay table.
  */
 public final class ParSheetEventIds {
 
@@ -30,8 +38,10 @@ public final class ParSheetEventIds {
     public static final int RETRIGGERS = 3;
 
     public static final int SYMBOL_BASE = 100;
-    public static final int MULTIPLIER_BASE = 300;
-    public static final int CASCADE_BASE = 400;
+    public static final int SYMBOL_STRIDE = 20;
+    public static final int MULTIPLIER_BASE = 100_000;
+    public static final int MULTIPLIER_STRIDE = 1_000;
+    public static final int CASCADE_BASE = 1_000_000;
     public static final int MAX_CASCADE_LEVEL = 5;
 
     public static int cascadeLevel(int level) {
@@ -39,11 +49,11 @@ public final class ParSheetEventIds {
     }
 
     public static int symbolContact(int symbolId, int intervalKey) {
-        return SYMBOL_BASE + symbolId * 10 + intervalKey;
+        return SYMBOL_BASE + symbolId * SYMBOL_STRIDE + intervalKey;
     }
 
     public static int multiplierSpawn(int symbolId, int value) {
-        return MULTIPLIER_BASE + symbolId * 20 + value;
+        return MULTIPLIER_BASE + symbolId * MULTIPLIER_STRIDE + value;
     }
 
     /** Pay-table interval (floor key) a contact size falls into; e.g. 8 and 9 -> 8. */

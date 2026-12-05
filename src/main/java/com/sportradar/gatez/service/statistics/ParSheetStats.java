@@ -158,7 +158,10 @@ public class ParSheetStats {
             list.add(new ParSheetDto.PayoutBucket()
                     .setInterval(payoutBucketer.label(i))
                     .setHits(buckets[i])
-                    .setHitRate(roundToPrecision(total > 0 ? (double) buckets[i] / iterations : 0.0, 8)));
+                    // Hit rate is the fraction of THIS bonus's awards (total) that fall in this
+                    // payout band — not a fraction of all simulation spins. The denominator must be
+                    // `total` (the award count the caller passed), matching the `total > 0` guard.
+                    .setHitRate(roundToPrecision(total > 0 ? (double) buckets[i] / total : 0.0, 8)));
         }
         return list;
     }
