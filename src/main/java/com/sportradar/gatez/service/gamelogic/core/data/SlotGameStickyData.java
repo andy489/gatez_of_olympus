@@ -8,7 +8,6 @@ import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 @Getter
@@ -21,11 +20,16 @@ public class SlotGameStickyData implements Serializable {
     private List<Integer> stickyReels;
     private List<Integer> stickyPos;
     private List<Integer> stickyTileIds;
+    private List<Integer> stickyMultiplierValues;
+
+    private Integer accumulatedMultiplier = 0;
 
     public SlotGameStickyData() {
         this.stickyReels = new ArrayList<>();
         this.stickyPos = new ArrayList<>();
         this.stickyTileIds = new ArrayList<>();
+        this.stickyMultiplierValues = new ArrayList<>();
+        this.accumulatedMultiplier = 0;
     }
 
     public SlotGameStickyData(SlotGameStickyData slotGameStickyData) {
@@ -33,23 +37,36 @@ public class SlotGameStickyData implements Serializable {
             this.stickyReels = new ArrayList<>(slotGameStickyData.stickyReels);
             this.stickyPos = new ArrayList<>(slotGameStickyData.stickyPos);
             this.stickyTileIds = new ArrayList<>(slotGameStickyData.stickyTileIds);
+            this.stickyMultiplierValues = slotGameStickyData.stickyMultiplierValues != null
+                    ? new ArrayList<>(slotGameStickyData.stickyMultiplierValues)
+                    : new ArrayList<>();
+            this.accumulatedMultiplier = slotGameStickyData.accumulatedMultiplier;
         } else {
             this.stickyReels = new ArrayList<>();
             this.stickyPos = new ArrayList<>();
             this.stickyTileIds = new ArrayList<>();
+            this.stickyMultiplierValues = new ArrayList<>();
+            this.accumulatedMultiplier = 0;
         }
     }
 
     public void addStickyDataEntry(Integer stickyReel, Integer stickyPos, Integer stickyTileId) {
+        addStickyDataEntry(stickyReel, stickyPos, stickyTileId, 0);
+    }
+
+    public void addStickyDataEntry(Integer stickyReel, Integer stickyPos, Integer stickyTileId, Integer multiplierValue) {
         this.stickyReels.add(stickyReel);
         this.stickyPos.add(stickyPos);
         this.stickyTileIds.add(stickyTileId);
+        this.stickyMultiplierValues.add(multiplierValue != null ? multiplierValue : 0);
     }
 
-    public void insertStickyDataEntry(Integer pos, Integer stickyReel, Integer stickyPos, Integer stickyTileId) {
-        this.stickyReels.add(pos, stickyReel);
-        this.stickyPos.add(pos, stickyPos);
-        this.stickyTileIds.add(pos, stickyTileId);
+    public Integer getMultiplierValue(int stickyReel, int stickyPos) {
+        int i = findSticky(stickyReel, stickyPos);
+        if (i < 0 || stickyMultiplierValues == null || i >= stickyMultiplierValues.size()) {
+            return 0;
+        }
+        return stickyMultiplierValues.get(i);
     }
 
     public int findSticky(int stickyReel, int stickyPos) {
@@ -98,51 +115,7 @@ public class SlotGameStickyData implements Serializable {
         }
     }
 
-    public void removeSticky(int i) {
-        this.stickyReels.remove(i);
-        this.stickyPos.remove(i);
-        this.stickyTileIds.remove(i);
-    }
-
     public int size() {
         return this.stickyReels.size();
-    }
-
-    private void swap(int i, int j, List<?>... lists) {
-        for (List<?> list : lists) {
-            if (list != null) {
-                Collections.swap(list, i, j);
-            }
-        }
-    }
-
-    @SafeVarargs
-    public final <T extends Comparable<? super T>> void relativeSort(List<T>... lists) {
-        if (lists == null || lists.length == 0) return;
-
-        List<T> primaryList = lists[0];
-        if (primaryList == null || primaryList.size() <= 1) return;
-
-        int size = primaryList.size();
-
-        for (List<T> list : lists) {
-            if (list != null && list.size() != size) {
-                throw new IllegalArgumentException("All lists must have the same size");
-            }
-        }
-
-        for (int i = 0; i < size - 1; i++) {
-            int minIndex = i;
-            for (int j = i + 1; j < size; j++) {
-                T current = primaryList.get(j);
-                T min = primaryList.get(minIndex);
-                if (current.compareTo(min) < 0) {
-                    minIndex = j;
-                }
-            }
-            if (minIndex != i) {
-                swap(i, minIndex, lists);
-            }
-        }
     }
 }

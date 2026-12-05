@@ -1,7 +1,5 @@
 package com.sportradar.gatez.service.gamelogic.core.util;
 
-import com.sportradar.gatez.service.gamelogic.core.data.GridPosition;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -31,19 +29,6 @@ public class HelperGameLogicMethods {
         }
 
         return result;
-    }
-
-    public static GridPosition extractMatchStart(List<List<Integer>> contact2DimPos) {
-
-        for (int i = 0; i < contact2DimPos.size(); i++) {
-            if (contact2DimPos.get(i).isEmpty()) {
-                continue;
-            }
-
-            return new GridPosition(i, contact2DimPos.get(i).get(0));
-        }
-
-        throw new IllegalArgumentException("[ERR] invalid contact data");
     }
 
     public static double roundToPrecision(double value) {

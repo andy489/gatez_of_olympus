@@ -27,6 +27,7 @@ import java.util.Map;
         "cumulativeWinAmount",
         "accumulatedWinAmount", "winAmount",
         "spinNum", "totalSpins",
+        "freeSpinNum", "freeSpinsTotal", "freeSpinsRemaining",
         "reelsSetIndex", "reelStopPositions",
         "gridDim", "grid",
         "slotGameStickyData",
@@ -47,6 +48,13 @@ public class SlotGameDto extends BaseDto implements Serializable {
 
     private Integer spinNum;
     private Integer totalSpins;
+
+    /** 1-based index of this free spin within the free-spins session (null outside free spins). */
+    private Integer freeSpinNum;
+    /** Total free spins in the session at the time this spin ran (grows with retriggers). */
+    private Integer freeSpinsTotal;
+    /** Free spins still to be played after this one (null outside free spins). */
+    private Integer freeSpinsRemaining;
 
     private SlotGameStickyData slotGameStickyData;
 

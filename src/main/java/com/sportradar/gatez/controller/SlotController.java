@@ -1,11 +1,14 @@
 package com.sportradar.gatez.controller;
 
 import com.sportradar.gatez.dto.PredefinedSequenceResponse;
+import com.sportradar.gatez.config.AppUiProperties;
 import com.sportradar.gatez.service.ParameterParsingService;
 import com.sportradar.gatez.service.SlotService;
+import com.sportradar.gatez.service.gamelogic.dto.ParSheetDto;
 import com.sportradar.gatez.service.gamelogic.dto.SettingsDto;
 import com.sportradar.gatez.service.gamelogic.dto.SlotGameDto;
-import com.sportradar.gatez.service.gamelogic.dto.SlotStatsDto;
+import com.sportradar.gatez.service.simulation.SimulationParamValidator;
+import com.sportradar.gatez.service.simulation.SimulatorConfig;
 import com.sportradar.gatez.validation.AllowedBetSize;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -37,6 +40,51 @@ public class SlotController {
 
     private final SlotService slotService;
     private final ParameterParsingService parameterParsingService;
+    private final SimulatorConfig simulatorConfig;
+    private final SimulationParamValidator simulationParamValidator;
+    private final AppUiProperties appUiProperties;
+
+    /** UI configuration served to the frontend: server-chosen default theme, default language, and
+     *  the set of languages offered in the switcher. */
+    public record UiConfigDto(String defaultTheme, String defaultLanguage, List<String> availableLanguages) {
+    }
+
+    @Operation(
+            summary = "Get UI configuration",
+            description = "Returns presentation settings for the frontend: the default color theme "
+                    + "(light|dark) and default language (en|de|pl) for first-time visitors, plus the "
+                    + "available languages. Configured server-side via app.ui.* in application.yaml."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "UI configuration retrieved successfully",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = UiConfigDto.class)))
+    })
+    @GetMapping("/ui-config")
+    public ResponseEntity<UiConfigDto> uiConfig() {
+        return ResponseEntity.ok(new UiConfigDto(
+                appUiProperties.defaultTheme(),
+                appUiProperties.defaultLanguage(),
+                appUiProperties.availableLanguages()));
+    }
+
+    @Operation(
+            summary = "Get simulation run configuration",
+            description = "Returns the run-harness limits and defaults (spins cap/floor, default spins and stake) "
+                    + "for the /par-sheet endpoint. Distinct from /settings, which describes the game math."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Simulator configuration retrieved successfully",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = SimulatorConfig.class))
+            )
+    })
+    @GetMapping("/sim-config")
+    public ResponseEntity<SimulatorConfig> simConfig() {
+        return ResponseEntity.ok(simulatorConfig);
+    }
 
     @Operation(
             summary = "Get game settings",
@@ -86,44 +134,37 @@ public class SlotController {
     }
 
     @Operation(
-            summary = "Run statistical simulation",
-            description = "Simulates a large number of spins to calculate RTP, volatility, and other statistics."
+            summary = "Generate a regulator par sheet",
+            description = "Runs a large simulation and returns the full par-sheet dataset: RTP/stake-multiplier "
+                    + "distributions, payout buckets, per-symbol and per-multiplier hit rates, and cascade-level distribution."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Simulation completed successfully",
+                    description = "Par sheet generated successfully",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
-                            schema = @Schema(implementation = SlotStatsDto.class))
+                            schema = @Schema(implementation = ParSheetDto.class))
             ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Invalid parameters"
-            )
+            @ApiResponse(responseCode = "400", description = "Invalid parameters")
     })
-    @GetMapping("/stats")
-    public ResponseEntity<SlotStatsDto> stats(
-            @Parameter(
-                    description = "Number of spins to simulate (1 to 3,000,000)",
-                    required = true,
-                    example = "10000"
-            )
-            @RequestParam(defaultValue = "10000")
+    @GetMapping("/par-sheet")
+    public ResponseEntity<ParSheetDto> parSheet(
+            @Parameter(description = "Number of spins to simulate. Minimum 1; the maximum is config-driven "
+                    + "(see GET /slot/sim-config). The defaultValue here mirrors sim-config.defaultParSheetSpins.",
+                    required = true, example = "1000000")
+            @RequestParam(defaultValue = "1000000")
             @Min(value = 1, message = "Spins must be at least 1")
-            @Max(value = 3000000, message = "Spins cannot exceed 3,000,000")
+            @Max(value = SimulatorConfig.ABSOLUTE_SPINS_CEILING, message = "Spins exceed the absolute ceiling")
             Integer spins,
 
-            @Parameter(
-                    description = "Bet amount per spin. Must be positive, in multiples of $0.20, and not exceed $100.00",
-                    required = true,
-                    example = "1.00"
-            )
+            @Parameter(description = "Bet amount per spin.", required = true, example = "1.00")
             @RequestParam(defaultValue = "1.00")
             @NotNull(message = "Stake is required")
             @AllowedBetSize
             Double stake) {
 
-        return ResponseEntity.of(slotService.runSimulation(spins, stake));
+        simulationParamValidator.validateSpins(spins, "parSheet.spins");
+        return ResponseEntity.of(slotService.runParSheet(spins, stake));
     }
 
     @Operation(
@@ -149,7 +190,8 @@ public class SlotController {
             @AllowedBetSize
             @RequestParam Double stake,
 
-            @Parameter(description = "Comma-separated sequence of predefined RNG values.", required = true, example = "3,7,2,5,1,4")
+            @Parameter(description = "Sequence of predefined RNG values, separated by commas or underscores "
+                    + "(underscores keep the URL free of percent-encoding).", required = true, example = "3_7_2_5_1_4")
             @NotNull(message = "Sequence is required")
             @RequestParam String sequence) {
 

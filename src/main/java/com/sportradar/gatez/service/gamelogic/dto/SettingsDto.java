@@ -2,9 +2,7 @@ package com.sportradar.gatez.service.gamelogic.dto;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.sportradar.gatez.service.gamelogic.core.data.ReelSet;
-import com.sportradar.gatez.service.gamelogic.enumerated.MultiplierAggregation;
 import com.sportradar.gatez.service.gamelogic.enumerated.PayTableType;
-import com.sportradar.gatez.service.gamelogic.enumerated.ReactorMode;
 import com.sportradar.gatez.service.gamelogic.enumerated.Strategy;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,7 +18,7 @@ import java.util.TreeMap;
 @Setter
 @Accessors(chain = true)
 @JsonPropertyOrder({"gameName", "slotId", "version", "gridDim", "tileIds",
-        "tileNames", "payTableType", "payTable", "strategy", "avalancheMode", "multiplierAggregation",
+        "tileNames", "payTableType", "payTable", "strategy",
         "allowedBetSizes", "minMatch", "settingsReelSetIndex", "settingsStopPositions", "reelSets",
 })
 public class SettingsDto implements Serializable {
@@ -38,8 +36,6 @@ public class SettingsDto implements Serializable {
     protected PayTableType payTableType;
     protected Map<Integer, TreeMap<Integer, Double>> payTable;
     protected Strategy strategy;
-    protected ReactorMode avalancheMode;
-    protected MultiplierAggregation multiplierAggregation;
     protected List<Double> allowedBetSizes;
     protected Integer minMatch;
     protected Integer settingsReelSetIndex;

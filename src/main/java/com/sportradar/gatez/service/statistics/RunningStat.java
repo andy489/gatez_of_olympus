@@ -5,7 +5,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import java.util.List;
 import java.util.PriorityQueue;
 
 import static java.lang.Math.sqrt;
@@ -26,6 +25,11 @@ public class RunningStat {
     private Double mNewSd;
     private PriorityQueue<Double> minHeap;
     private PriorityQueue<Double> maxHeap;
+    // Second median tracker fed only by spins with a positive payout (cumulative win > 0), so the
+    // par sheet can report the median win size rather than the all-spins median (which is ~0 because
+    // most spins pay nothing).
+    private PriorityQueue<Double> winMinHeap;
+    private PriorityQueue<Double> winMaxHeap;
     private Boolean median;
 
     public RunningStat(boolean median) {
@@ -38,6 +42,8 @@ public class RunningStat {
         if (median) {
             minHeap = new PriorityQueue<>(Double::compareTo);
             maxHeap = new PriorityQueue<>((a, b) -> -a.compareTo(b));
+            winMinHeap = new PriorityQueue<>(Double::compareTo);
+            winMaxHeap = new PriorityQueue<>((a, b) -> -a.compareTo(b));
         }
     }
 
@@ -46,6 +52,8 @@ public class RunningStat {
         if (median) {
             minHeap = new PriorityQueue<>(Double::compareTo);
             maxHeap = new PriorityQueue<>((a, b) -> -a.compareTo(b));
+            winMinHeap = new PriorityQueue<>(Double::compareTo);
+            winMaxHeap = new PriorityQueue<>((a, b) -> -a.compareTo(b));
         }
     }
 
@@ -57,26 +65,9 @@ public class RunningStat {
         }
 
         if (median) {
-            maxHeap.offer(x);
-
-            if (maxHeap.size() > minHeap.size() + 1) {
-                Double movedValue = maxHeap.poll();
-                if (movedValue != null) {
-                    minHeap.offer(movedValue);
-                }
-            }
-
-            if (!minHeap.isEmpty() && !maxHeap.isEmpty() && maxHeap.peek() > minHeap.peek()) {
-                Double maxRoot = maxHeap.poll();
-                Double minRoot = minHeap.poll();
-
-                if (maxRoot != null && minRoot != null) {
-                    maxHeap.offer(minRoot);
-                    minHeap.offer(maxRoot);
-                } else {
-                    if (maxRoot != null) maxHeap.offer(maxRoot);
-                    if (minRoot != null) minHeap.offer(minRoot);
-                }
+            pushMedian(maxHeap, minHeap, x);
+            if (x > 0.0) {
+                pushMedian(winMaxHeap, winMinHeap, x);
             }
         }
 
@@ -101,16 +92,49 @@ public class RunningStat {
         }
     }
 
-    public double median() {
-        if (maxHeap.size() > minHeap.size()) {
-            return maxHeap.peek();
-        } else {
-            if (!maxHeap.isEmpty()) {
-                return (maxHeap.peek() + minHeap.peek()) / 2.0d;
-            } else {
-                return 0.0d;
+    /** Insert a value into a two-heap running-median structure and rebalance. */
+    private static void pushMedian(PriorityQueue<Double> maxHeap, PriorityQueue<Double> minHeap, double x) {
+        maxHeap.offer(x);
+
+        if (maxHeap.size() > minHeap.size() + 1) {
+            Double movedValue = maxHeap.poll();
+            if (movedValue != null) {
+                minHeap.offer(movedValue);
             }
         }
+
+        if (!minHeap.isEmpty() && !maxHeap.isEmpty() && maxHeap.peek() > minHeap.peek()) {
+            Double maxRoot = maxHeap.poll();
+            Double minRoot = minHeap.poll();
+
+            if (maxRoot != null && minRoot != null) {
+                maxHeap.offer(minRoot);
+                minHeap.offer(maxRoot);
+            } else {
+                if (maxRoot != null) maxHeap.offer(maxRoot);
+                if (minRoot != null) minHeap.offer(minRoot);
+            }
+        }
+    }
+
+    /** Current median of a two-heap structure; 0 when empty. */
+    private static double medianOf(PriorityQueue<Double> maxHeap, PriorityQueue<Double> minHeap) {
+        if (maxHeap.size() > minHeap.size()) {
+            return maxHeap.peek();
+        } else if (!maxHeap.isEmpty()) {
+            return (maxHeap.peek() + minHeap.peek()) / 2.0d;
+        } else {
+            return 0.0d;
+        }
+    }
+
+    public double median() {
+        return medianOf(maxHeap, minHeap);
+    }
+
+    /** Median stake-multiple over spins with a positive payout (cumulative win &gt; 0). */
+    public double winMedian() {
+        return medianOf(winMaxHeap, winMinHeap);
     }
 
     public double mean() {
@@ -123,26 +147,6 @@ public class RunningStat {
 
     public double standardDeviation() {
         return sqrt(variance());
-    }
-
-    private static final List<Double> VOLATILITY_RANK =
-            List.of(0.0, 5.0, 7.0, 9.0, 17.0, Double.POSITIVE_INFINITY);
-
-    public int volatilityIndex() {
-        double stdDev = standardDeviation();
-        int rank = 0;
-        while (rank < VOLATILITY_RANK.size() && stdDev > VOLATILITY_RANK.get(rank)) {
-            rank++;
-        }
-        return rank;
-    }
-
-    private static final List<String> VOLATILITY_LABELS =
-            List.of("Very Low", "Low", "Medium", "High", "Very High", "Extreme");
-
-    public String volatilityLabel() {
-        int rank = volatilityIndex();
-        return VOLATILITY_LABELS.get(Math.min(rank, VOLATILITY_LABELS.size() - 1));
     }
 
     public double hitRate() {

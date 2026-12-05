@@ -24,10 +24,24 @@ public class AllowedBetSizeValidator implements ConstraintValidator<AllowedBetSi
             .map(BigDecimal::doubleValue)
             .collect(Collectors.toUnmodifiableList());
 
+    /** The 32 allowed stake values as a display string, e.g. "0.20, 0.40, …, 200.00". Shared with the
+     *  error handler so the API and the thrown message cite exactly the same list. */
+    public static final String ALLOWED_DISPLAY = ALLOWED.stream()
+            .sorted(Comparator.naturalOrder())
+            .map(b -> b.setScale(2, java.math.RoundingMode.UNNECESSARY).toPlainString())
+            .collect(Collectors.joining(", "));
+
     @Override
     public boolean isValid(Number value, ConstraintValidatorContext context) {
         if (value == null) return true;
-        BigDecimal stake = BigDecimal.valueOf(value.doubleValue()).stripTrailingZeros();
+        double d = value.doubleValue();
+        // Guard non-finite inputs (e.g. the frontend sends stake=NaN when the field is empty): compare
+        // without constructing a BigDecimal, which would throw NumberFormatException on NaN/Infinity and
+        // surface as an opaque 500 instead of a clean validation failure.
+        if (Double.isNaN(d) || Double.isInfinite(d)) {
+            return false;
+        }
+        BigDecimal stake = BigDecimal.valueOf(d).stripTrailingZeros();
         return ALLOWED.stream().anyMatch(a -> a.compareTo(stake) == 0);
     }
 }

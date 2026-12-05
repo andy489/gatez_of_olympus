@@ -36,11 +36,11 @@ All pays are multiples of stake. Column headers for pay symbols show the symbol 
 
 | ID | Symbol                          | 8–9   | 10–11 | 12–15 | 16–30  |
 |----|---------------------------------|-------|-------|-------|--------|
-|  1 | Blue Gem *(Junior 1 — lowest)*  | 0.20× | 0.40× | 0.80× |  2.00× |
-|  2 | Green Gem *(Junior 2)*          | 0.40× | 0.80× | 1.60× |  4.00× |
+|  1 | Blue Gem *(Junior 1 — lowest)*  | 0.20× | 0.40× | 0.80× |  1.60× |
+|  2 | Green Gem *(Junior 2)*          | 0.30× | 0.60× | 1.20× |  3.00× |
 |  3 | Yellow Gem *(Junior 3)*         | 0.50× | 1.00× | 2.50× |  5.00× |
 |  4 | Purple Gem *(Junior 4)*         | 0.80× | 1.20× | 3.00× |  6.00× |
-|  5 | Red Gem *(Junior 5)*            | 1.00× | 1.50× | 4.00× | 10.00× |
+|  5 | Red Gem *(Junior 5)*            | 1.00× | 1.50× | 4.00× |  8.00× |
 
 ### Senior Symbols
 
@@ -49,7 +49,7 @@ All pays are multiples of stake. Column headers for pay symbols show the symbol 
 |  6 | Goblet *(Senior 1)*             |  1.50× |  2.00× |  5.00× | 12.00× |
 |  7 | Ring *(Senior 2)*               |  2.00× |  4.00× | 10.00× | 15.00× |
 |  8 | Hourglass *(Senior 3)*          |  2.50× |  5.00× | 15.00× | 20.00× |
-|  9 | Crown *(Senior 4 — highest)*    | 10.00× | 20.00× | 30.00× | 50.00× |
+|  9 | Crown *(Senior 4 — highest)*    | 10.00× | 15.00× | 30.00× | 50.00× |
 
 ### Scatter (Zeus)
 
@@ -65,10 +65,10 @@ Multiplier symbols do not form winning combinations; they only contribute their 
 
 | ID | Symbol        | Possible Values           |
 |----|---------------|---------------------------|
-| 11 | Green Sphere  | 2×, 3×, 4×, 5×, 6×, 8×   |
-| 12 | Blue Sphere   | 10×, 12×, 14×, 16×, 18×  |
-| 13 | Purple Sphere | 20×, 25×, 30×, 40×        |
-| 14 | Red Sphere    | 50×, 100×, 200×, 500×     |
+| 11 | Green Sphere  | 2×, 3×, 4×, 5×, 6×        |
+| 12 | Blue Sphere   | 7×, 8×, 9×, 10×          |
+| 13 | Purple Sphere | 15×, 20×, 25×, 30×        |
+| 14 | Red Sphere    | 50×, 75×, 100×, 250×      |
 
 **Base Game behaviour:** Multiplier values are aggregated **additively** — all multiplier symbols visible at the end of the Reactor sequence have their values summed into a single combined multiplier, which is then applied to the total win of that sequence (e.g. a 5× and a 10× on screen = 15× total).
 

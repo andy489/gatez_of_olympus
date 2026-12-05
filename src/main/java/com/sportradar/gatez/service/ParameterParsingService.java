@@ -15,7 +15,9 @@ public class ParameterParsingService {
         }
 
         List<Object> sequence = new ArrayList<>();
-        String[] parts = sequenceStr.split(",");
+        // Accept commas (human-friendly, as typed) and underscores (URL-friendly: the UI swaps commas
+        // for underscores when building request URLs so the query string needs no percent-encoding).
+        String[] parts = sequenceStr.split("[,_]");
 
         for (String part : parts) {
             part = part.trim();

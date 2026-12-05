@@ -9,6 +9,8 @@ import com.sportradar.gatez.service.gamelogic.dto.SlotGameDto;
 import com.sportradar.gatez.service.gamelogic.dto.payout.BaseDto;
 import com.sportradar.gatez.service.gamelogic.dto.payout.SlotContactsDto;
 import com.sportradar.gatez.service.gamelogic.dto.payout.SlotExplodeFallDto;
+import com.sportradar.gatez.service.gamelogic.dto.payout.SlotFreeSpinsAwardDto;
+import com.sportradar.gatez.service.gamelogic.dto.payout.SlotScatterSpawnDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -38,6 +40,10 @@ public class BaseDtoDeserializer extends StdDeserializer<BaseDto> {
             return mapper.treeToValue(node, SlotContactsDto.class);
         } else if (node.has("holdReels") && node.has("explodeReels")) {
             return mapper.treeToValue(node, SlotExplodeFallDto.class);
+        } else if (node.has("triggerType") && node.has("awardedSpins")) {
+            return mapper.treeToValue(node, SlotFreeSpinsAwardDto.class);
+        } else if (node.has("scatterSymbolId") && node.has("newlyLandedOnScreen")) {
+            return mapper.treeToValue(node, SlotScatterSpawnDto.class);
         } else if (node.has("grid") && node.has("reelStopPositions")) {
             return mapper.treeToValue(node, SlotGameDto.class);
         }

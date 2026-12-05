@@ -1,0 +1,16 @@
+{
+  "maxSpins": 5000000,
+  "minSpins": 1,
+  "defaultParSheetSpins": 1000000,
+  "defaultStake": 1.00,
+  "payoutBucketEdges": [0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288],
+  "stakeMultiplierStops": [0, 1, 5, 10, 20, 50, 100, 200, 500],
+  "volatilityTiers": [
+    { "maxStdDev": 0,  "label": "Very Low" },
+    { "maxStdDev": 5,  "label": "Low" },
+    { "maxStdDev": 7,  "label": "Medium" },
+    { "maxStdDev": 9,  "label": "High" },
+    { "maxStdDev": 17, "label": "Very High" },
+    { "label": "Extreme" }
+  ]
+}

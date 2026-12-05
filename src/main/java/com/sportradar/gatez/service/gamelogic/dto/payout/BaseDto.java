@@ -27,6 +27,11 @@ import java.io.Serializable;
         @JsonSubTypes.Type(value = SlotContactDto.class, name = "contact"),
         @JsonSubTypes.Type(value = SlotContactsDto.class, name = "contacts"),
         @JsonSubTypes.Type(value = SlotExplodeFallDto.class, name = "explode_fall"),
+        @JsonSubTypes.Type(value = SlotMultiplierSpawnDto.class, name = "multiplier_spawn"),
+        @JsonSubTypes.Type(value = SlotHeldMultiplierDto.class, name = "held_multipliers"),
+        @JsonSubTypes.Type(value = SlotSphereMultiplierBonusDto.class, name = "sphere_multiplier_bonus"),
+        @JsonSubTypes.Type(value = SlotScatterSpawnDto.class, name = "scatter_spawn"),
+        @JsonSubTypes.Type(value = SlotFreeSpinsAwardDto.class, name = "free_spins_award"),
         @JsonSubTypes.Type(value = SlotGameDto.class, name = "slot_game")
 })
 @ToString

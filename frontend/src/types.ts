@@ -55,20 +55,23 @@ export interface SlotExplodeFallDto extends PayoutEntry {
   fallSymbolIds: number[]
 }
 
-export interface SlotStatsDto {
-  rtp: string
-  hitRate: string
-  winRate: string
-  maxStakeMultiplier: number
-  median: number
-  variance: number
-  standardDeviation: number
-  volatilityIndex: string
-  reactorMode: string
-  totalSpinsCount: string
-  timeElapsed: string
-  stake: number
+export interface SlotMultiplierSpawnDto extends PayoutEntry {
+  type: 'multiplier_spawn'
+  reels: number[]
+  positions: number[]
+  symbolIds: number[]
+  values: number[]
+  combinedMultiplier: number
 }
+
+export interface SlotHeldMultiplierDto extends PayoutEntry {
+  type: 'held_multipliers'
+  reels: number[]
+  positions: number[]
+  symbolIds: number[]
+  values: number[]
+}
+
 
 export interface SettingsDto {
   gameName: string
@@ -90,6 +93,14 @@ export interface SettingsDto {
   metadata?: Record<string, string>
 }
 
+/** Run-harness limits/defaults for the simulation endpoint (GET /slot/sim-config). */
+export interface SimulatorConfig {
+  maxSpins: number
+  minSpins: number
+  defaultParSheetSpins: number
+  defaultStake: number
+}
+
 export interface PredefinedSequenceResponse {
   spinResults: SlotGameDto[]
   totalRNGCallsMade: number
@@ -99,4 +110,107 @@ export interface PredefinedSequenceResponse {
   sequenceExhausted: boolean
   randomRNGUsed: number
   error?: string
+}
+
+export interface ParSheetRtpSlice {
+  label: string
+  value: number
+}
+
+export interface ParSheetStakeMultiplierSlice {
+  label: string
+  hits: number
+  hitRate: number
+  rtpContribution: number
+}
+
+export interface ParSheetPayoutBucket {
+  interval: string
+  hits: number
+  hitRate: number
+}
+
+export interface ParSheetSymbolRow {
+  symbolId: number
+  symbolName: string
+  matchSize: number
+  matchInterval: string
+  payout: number | null
+  hits: number
+  hitRate: number
+  rtpContribution: number
+}
+
+export interface ParSheetMultiplierRow {
+  symbolId: number
+  symbolName: string
+  value: number
+  hits: number
+  hitRate: number
+  oneInX: number | null
+}
+
+export interface ParSheetCascadeLevelRow {
+  level: number
+  label: string
+  levelHits: number
+  cumulativeHits: number
+  probabilityReached: number
+}
+
+export interface ParSheetBonusRow {
+  bonusId: number
+  bonusName: string
+  hits: number
+  hitRate: number
+  oneInX: number | null
+  rtpContribution: number
+  averageStakeMultiplier: number | null
+  medianStakeMultiplier: number | null
+  payoutDistribution: ParSheetPayoutBucket[] | null
+}
+
+export interface ParSheetLockedMultiplierRow {
+  label: string
+  hits: number
+  hitRate: number
+  oneInX: number | null
+}
+
+export interface ParSheetDto {
+  gameName: string
+  slotId: number
+  version: number
+  strategy: string
+  avalancheMode: string
+  gridDim: number[]
+  minMatch: number
+
+  generatedAt: string
+  iterations: number
+  stake: number
+  timeElapsed: string
+
+  rtp: number
+  hold: number
+  stdDev: number
+  median: number
+  variance: number
+  skewness: number | null
+  hitRate: number
+  winRate: number
+  averageHitPayout: number
+  averageWinPayout: number
+  maxStakeMultiplier: number
+  volatilityIndex: number
+  volatilityLabel: string
+
+  rtpDistribution: ParSheetRtpSlice[]
+  stakeMultiplierDistribution: ParSheetStakeMultiplierSlice[]
+  payoutDistribution: ParSheetPayoutBucket[]
+  symbolHitRates: ParSheetSymbolRow[]
+  multiplierHitRates: ParSheetMultiplierRow[]
+  cascadeLevelDistribution: ParSheetCascadeLevelRow[]
+  bonusStats: ParSheetBonusRow[]
+  lockedMultiplierDistribution: ParSheetLockedMultiplierRow[]
 }

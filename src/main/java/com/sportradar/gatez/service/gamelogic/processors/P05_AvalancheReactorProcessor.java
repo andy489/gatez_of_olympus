@@ -15,15 +15,33 @@ import lombok.experimental.Accessors;
 
 import java.util.*;
 
+import static com.sportradar.gatez.service.gamelogic.core.util.UtilConstants.isFreeSpinsLevel;
+
 
 @Setter
 @Accessors(chain = true)
-public class P04_AvalancheReactorProcessor implements SlotSpinProcessor {
+public class P05_AvalancheReactorProcessor implements SlotSpinProcessor {
 
     private TreeMap<Integer, List<Integer>> reelSetIndexes;
     private TreeMap<Integer, List<Double>> reelSetChances;
 
+    /**
+     * Free-spins reel-set pool and its per-recursion-level weighted chances. When a reaction occurs at a
+     * free-spins recursion level ({@code >= FREE_SPINS_RECURSION_BASE}) and both are set, the reactor
+     * re-draws from these instead of the base-game {@link #reelSetIndexes}/{@link #reelSetChances}, so
+     * free-spin reactions use the FS reel strips rather than the base ones. Null → fall back to base.
+     */
+    private List<Integer> freeSpinsReelSetIndexes;
+    private TreeMap<Integer, List<Double>> freeSpinsReelSetChances;
+
     private ReactorMode avalancheMode;
+
+    /**
+     * Symbols that must never be exploded by the Reactor even if they somehow appear in a contact
+     * (scatters). They stay on the grid and lock via the hold path, persisting to the final screen
+     * where they are counted (free-spins trigger) and paid once ({@link P09_ScatterPayoutProcessor}).
+     */
+    private List<Integer> excludeMatchSymbols;
 
     @Override
     public void processSpin(SlotGameDto spinData, SlotContext slotContext,
@@ -50,12 +68,17 @@ public class P04_AvalancheReactorProcessor implements SlotSpinProcessor {
                 // Collect all explode positions from all contacts
                 Set<GridPosition> explodePositions = new HashSet<>();
 
+                List<List<Integer>> currentGrid = spinData.getGrid();
                 for (SlotContactDto contact : slotContactsDto.getContacts()) {
                     List<List<Integer>> contact2DimPos = contact.getContact2DimPos();
 
                     for (int i = 0; i < contact2DimPos.size(); i++) {
                         List<Integer> positions = contact2DimPos.get(i);
                         for (Integer currPos : positions) {
+                            Integer sym = currentGrid.get(i).get(currPos);
+                            if (excludeMatchSymbols != null && excludeMatchSymbols.contains(sym)) {
+                                continue;   // scatters never explode — they lock and persist
+                            }
                             explodePositions.add(new GridPosition(i, currPos));
                         }
                     }
@@ -72,6 +95,7 @@ public class P04_AvalancheReactorProcessor implements SlotSpinProcessor {
                     }
 
                     SlotGameStickyData holdStickyData = new SlotGameStickyData();
+                    holdStickyData.setAccumulatedMultiplier(parentStickyData.getAccumulatedMultiplier());
 
                     for (int currReel = 0; currReel < grid.size(); ++currReel) {
                         int explosionsCount = 0;
@@ -88,13 +112,15 @@ public class P04_AvalancheReactorProcessor implements SlotSpinProcessor {
                                 explodeFallDto.getFallSymbolIds().add(grid.get(currReel).get(currPos));
 
                                 int shiftedPosition = currPos + explosionsCount;
-                                holdStickyData.addStickyDataEntry(currReel, shiftedPosition, currSymbolId);
+                                holdStickyData.addStickyDataEntry(currReel, shiftedPosition, currSymbolId,
+                                        parentStickyData.getMultiplierValue(currReel, currPos));
                             } else {
                                 explodeFallDto.getHoldReels().add(currReel);
                                 explodeFallDto.getHoldPositions().add(currPos);
                                 explodeFallDto.getHoldSymbolIds().add(currSymbolId);
 
-                                holdStickyData.addStickyDataEntry(currReel, currPos, currSymbolId);
+                                holdStickyData.addStickyDataEntry(currReel, currPos, currSymbolId,
+                                        parentStickyData.getMultiplierValue(currReel, currPos));
                             }
                         }
                     }
@@ -111,17 +137,27 @@ public class P04_AvalancheReactorProcessor implements SlotSpinProcessor {
                                     reelStopPositions, totalStake, holdStickyData, internalRecursion);
                         }
                         case REROLL -> {
-                            List<Integer> reelsIndexes = reelSetIndexes.floorEntry(internalRecursion).getValue();
-                            List<Double> reelsIndexesChances = reelSetChances.floorEntry(internalRecursion).getValue();
+                            // Free-spin reactions re-draw from the FS reel-set pool (keyed by the FS
+                            // recursion band); base-game reactions use the base tables. Both select the
+                            // actual reel-set index directly (the pool IS the index list).
+                            Integer actualReelSetIndex;
+                            if (useFreeSpinsReels(internalRecursion)) {
+                                List<Double> fsChances =
+                                        freeSpinsReelSetChances.floorEntry(internalRecursion).getValue();
+                                int pick = slotContext.getRng()
+                                        .getWeightedIndex(freeSpinsReelSetIndexes, fsChances);
+                                actualReelSetIndex = freeSpinsReelSetIndexes.get(pick);
+                            } else {
+                                List<Integer> reelsIndexes = reelSetIndexes.floorEntry(internalRecursion).getValue();
+                                List<Double> reelsIndexesChances = reelSetChances.floorEntry(internalRecursion).getValue();
 
-                            int reSpinReelSetIndex = slotContext.getRng()
-                                    .getWeightedIndex(reelsIndexes, reelsIndexesChances);
-                            Integer actualReelSetIndex = reelsIndexes.get(reSpinReelSetIndex);
+                                int reSpinReelSetIndex = slotContext.getRng()
+                                        .getWeightedIndex(reelsIndexes, reelsIndexesChances);
+                                actualReelSetIndex = reelsIndexes.get(reSpinReelSetIndex);
+                            }
 
                             List<Integer> reSpinReelStopPositions =
-                                    slotContext.generateReelsStopPositions(
-                                            reelSetIndexes.floorEntry(recursionLevel).getValue()
-                                                    .get(reSpinReelSetIndex));
+                                    slotContext.generateReelsStopPositions(actualReelSetIndex);
 
                             reactionReSpin = slotContext.createSlotSpin(actualReelSetIndex,
                                     reSpinReelStopPositions, totalStake, holdStickyData, internalRecursion);
@@ -150,5 +186,17 @@ public class P04_AvalancheReactorProcessor implements SlotSpinProcessor {
                 }
             }
         }
+    }
+
+    /**
+     * Whether a reaction at the given recursion level should re-draw from the free-spins reel-set pool.
+     * True only inside the free-spins band and only when the FS pool and a chance row covering this level
+     * are both configured; otherwise the reactor falls back to the base-game reel tables.
+     */
+    private boolean useFreeSpinsReels(int internalRecursion) {
+        return isFreeSpinsLevel(internalRecursion)
+                && freeSpinsReelSetIndexes != null && !freeSpinsReelSetIndexes.isEmpty()
+                && freeSpinsReelSetChances != null
+                && freeSpinsReelSetChances.floorEntry(internalRecursion) != null;
     }
 }
