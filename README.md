@@ -1,8 +1,6 @@
 # Gatez of Olympus
 
-A 6×5 scatter-pays slot game engine built with Spring Boot + React/TypeScript dev frontend.
-
-For game mechanics, endpoints, response structure, and configuration details see [SOLUTION.md](./SOLUTION.md).
+A 6×5 scatter-pays slot game engine — Spring Boot backend with a React/TypeScript frontend.
 
 ---
 
@@ -14,54 +12,56 @@ For game mechanics, endpoints, response structure, and configuration details see
 
 ---
 
-## Running the Backend
+## Running
 
+**Backend** (API on `http://localhost:8080`):
 ```bash
-# Start server (hot reload)
 ./gradlew bootRun
 ```
 
-Server starts on **http://localhost:8080**.
-
-Swagger UI: **http://localhost:8080/swagger-ui/index.html**
-
----
-
-## Running the Frontend
-
+**Frontend** (UI on `http://localhost:5173`, proxies to `:8080`):
 ```bash
 cd frontend
-NPM_CONFIG_REGISTRY=https://registry.npmjs.org npm install
+npm install
 npm run dev
 ```
 
-Dev server starts on **http://localhost:5173** and proxies API calls to `:8080`.
-
 ---
 
-## Running Both Together
+## REST API
 
-Start the backend first, then the frontend in a separate terminal:
+The backend is a fully usable RESTful API — open endpoints directly in the browser or call them with curl.
 
-```bash
-# Terminal 1
-./gradlew bootRun
+| Endpoint | Method | Description |
+|---|---|---|
+| `/slot/spin?stake=1.0` | `POST` | Random spin — full cascade tree |
+| `/slot/spin/sequence?stake=1.0&sequence=3,7,2,...` | `POST` | Deterministic replay from a fixed RNG sequence |
+| `/slot/settings` | `GET` | Public math config — grid, symbols, pay table, reel samples |
+| `/slot/par-sheet?spins=1000000&stake=1.0` | `GET` | Full par sheet simulation |
 
-# Terminal 2
-cd frontend && NPM_CONFIG_REGISTRY=https://registry.npmjs.org npm install && npm run dev
-```
+**Swagger UI:** `http://localhost:8080/swagger-ui/index.html`
 
----
-
-## Quick Smoke Test
-
+**Quick curl examples:**
 ```bash
 # Single spin
-curl "http://localhost:8080/slot/spin?stake=1.00"
+curl -X POST "http://localhost:8080/slot/spin?stake=1.00"
 
-# Simulation — 10,000 spins
-curl "http://localhost:8080/slot/stats?spins=10000&stake=1.00"
+# Par sheet — 10 000 spins
+curl "http://localhost:8080/slot/par-sheet?spins=10000&stake=1.00"
 
 # Deterministic replay
-curl "http://localhost:8080/slot/spin/sequence?stake=1.00&sequence=3,7,2,5,1,4"
+curl -X POST "http://localhost:8080/slot/spin/sequence?stake=1.00&sequence=3,7,2,5,1,4"
 ```
+
+---
+
+## Key Documents
+
+| File | Purpose |
+|---|---|
+| [`SPECIFICATION.md`](./SPECIFICATION.md) | Game design spec — rules, mechanics, bonus definitions, pay table. Source of truth for intended behaviour. |
+| [`SOLUTION.md`](./SOLUTION.md) | Architectural reference — processor chain, RNG, statistics algorithms, design patterns, concurrency model, key decisions. Not tracked by git. |
+| [`lab/gatez-of-olympus-reel-sets-architecture-and-design.json`](./lab/gatez-of-olympus-reel-sets-architecture-and-design.json) | Reel strip design lab — symbol frequency targets, strip composition rationale, design notes per reel set. |
+| **[`src/main/resources/config/gatez-of-olympus-math-config.json`](./src/main/resources/config/gatez-of-olympus-math-config.json)** | **Math certificate — the single source of truth for all game math: pay table, all 21 reel sets, multiplier spawn probability tables, free-spins parameters, bonus registry. Any change here directly affects RTP.** |
+| [`src/main/resources/config/simulator-config.json`](./src/main/resources/config/simulator-config.json) | Simulation harness config — spin limits, thread count (`-1` = all cores), payout bucket edges, volatility tiers. |
+| **[`lab/gatez-of-olympus-par-sheet-50m-spins-stake-1.pdf`](./lab/gatez-of-olympus-par-sheet-50m-spins-stake-1.pdf)** | **Reference par sheet — 50 000 000 spin simulation at stake 1.0. The authoritative statistical baseline for RTP, volatility, hit rates and all distribution tables.** |
