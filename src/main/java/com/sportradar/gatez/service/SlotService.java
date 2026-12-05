@@ -17,6 +17,7 @@ import com.sportradar.gatez.service.statistics.PayoutBucketer;
 import com.sportradar.gatez.service.statistics.RunningStat;
 import com.sportradar.gatez.service.statistics.StakeMultiplierBucketer;
 import com.sportradar.gatez.service.statistics.VolatilityClassifier;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -31,29 +32,34 @@ public class SlotService {
     private final ObjectMapper mapper;
     private final SlotContext slotContext;
     private final SpinResultLogger logger;
-    private final RNG rng;
+    private final ObjectProvider<RNG> rngProvider;
     private final SimulatorConfig simulatorConfig;
 
     public SlotService(ObjectMapper mapper,
                        SlotContext slotContext,
                        SpinResultLogger logger,
-                       RNG rng,
+                       ObjectProvider<RNG> rngProvider,
                        SlotContextFactory slotContextFactory,
                        SimulatorConfig simulatorConfig) {
         this.mapper = mapper;
         this.slotContext = slotContext;
         this.logger = logger;
-        this.rng = rng;
+        this.rngProvider = rngProvider;
         this.simulatorConfig = simulatorConfig;
     }
 
     public Optional<SettingsDto> settings() {
+        RNG rng = rngProvider.getObject();
         SettingsDto settingsDto = mapper.convertValue(slotContext, SettingsDto.class);
         settingsDto.setAllowedBetSizes(AllowedBetSizeValidator.ALLOWED_SORTED);
 
-        List<Integer> settingsPool = slotContext.getSettingsReelSetIndexes();
+        // Reel-stop sampling needs an RNG. The shared template carries none (randomness is
+        // per-request), so bind the fresh RNG onto a request-scoped copy rather than the singleton.
+        SlotContext requestContext = new SlotContext(slotContext).setRng(rng);
+
+        List<Integer> settingsPool = requestContext.getSettingsReelSetIndexes();
         int settingsReelSetIndex = settingsPool.get(rng.getUniformIndex(settingsPool));
-        List<Integer> settingsStopPositions = slotContext.generateReelsStopPositions(settingsReelSetIndex);
+        List<Integer> settingsStopPositions = requestContext.generateReelsStopPositions(settingsReelSetIndex);
         settingsDto.setSettingsReelSetIndex(settingsReelSetIndex);
         settingsDto.setSettingsStopPositions(settingsStopPositions);
 
@@ -61,17 +67,12 @@ public class SlotService {
     }
 
     public Optional<List<SlotGameDto>> spin(double stake) {
-        GatezOfOlympusSlotGame game = new GatezOfOlympusSlotGame();
+        return spin(stake, rngProvider.getObject());
+    }
 
-        org.springframework.beans.BeanUtils.copyProperties(slotContext, game,
-                "spinProcessors");
-
-        game.setRng(rng);
-
-        if (game.isProcessorsNeedInitialization()) {
-            game.initializeProcessorsIfNeeded();
-            game.setProcessorsNeedInitialization(false);
-        }
+    /** Spin driven by a specific RNG instance — lets the predefined-sequence path reuse one RNG. */
+    private Optional<List<SlotGameDto>> spin(double stake, RNG rng) {
+        GatezOfOlympusSlotGame game = GatezOfOlympusSlotGame.createWithRNG(rng, slotContext);
 
         SlotGameDto slotSpin = game.createMainSlotSpin(stake);
 
@@ -83,6 +84,7 @@ public class SlotService {
 
     public Optional<ParSheetDto> runParSheet(Integer spins, Double stake) {
 
+        RNG rng = rngProvider.getObject();
         RunningStat runningStat = new RunningStat(true);
         // One shared payout bucketer feeds both the overall and per-bonus distributions, so they
         // bucket identically. Both schemes are config-driven (simulator-config.json).
@@ -117,12 +119,13 @@ public class SlotService {
     }
 
     public PredefinedSequenceResponse spinWithPredefinedSequence(double stake, List<Object> sequence) {
+        RNG rng = rngProvider.getObject();
         rng.enablePredefinedSequence(sequence);
 
         try {
             int sequenceLength = sequence.size();
 
-            Optional<List<SlotGameDto>> spinResult = spin(stake);
+            Optional<List<SlotGameDto>> spinResult = spin(stake, rng);
 
             int sequenceCallsMade = rng.getSequenceResultsConsumed();
             int totalCallsMade = rng.getTotalCallsMade();

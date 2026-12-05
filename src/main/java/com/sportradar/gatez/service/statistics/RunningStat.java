@@ -1,28 +1,22 @@
 package com.sportradar.gatez.service.statistics;
 
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 
 import java.util.PriorityQueue;
 
 import static java.lang.Math.sqrt;
 
 @Getter
-@Setter
-@Accessors(chain = true)
-@NoArgsConstructor
 public class RunningStat {
 
-    private Integer n;
-    private Double maxStakeMultiplier;
-    private Integer hitsCount;
-    private Integer winsCount;
-    private Double mOldMean;
-    private Double mNewMean;
-    private Double mOldSd;
-    private Double mNewSd;
+    private int n;
+    private double maxStakeMultiplier;
+    private int hitsCount;
+    private int winsCount;
+    private double mOldMean;
+    private double mNewMean;
+    private double mOldSd;
+    private double mNewSd;
     private PriorityQueue<Double> minHeap;
     private PriorityQueue<Double> maxHeap;
     // Second median tracker fed only by spins with a positive payout (cumulative win > 0), so the
@@ -30,13 +24,9 @@ public class RunningStat {
     // most spins pay nothing).
     private PriorityQueue<Double> winMinHeap;
     private PriorityQueue<Double> winMaxHeap;
-    private Boolean median;
+    private final boolean median;
 
     public RunningStat(boolean median) {
-        hitsCount = 0;
-        winsCount = 0;
-        maxStakeMultiplier = 0.0;
-        n = 0;
         this.median = median;
 
         if (median) {

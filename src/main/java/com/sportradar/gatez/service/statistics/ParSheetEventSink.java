@@ -103,7 +103,7 @@ public class ParSheetEventSink {
         }
 
         public long hits() {
-            return stakeMult.getN() != null ? stakeMult.getN() : 0L;
+            return stakeMult.getN();
         }
 
         public double averageStakeMult() {

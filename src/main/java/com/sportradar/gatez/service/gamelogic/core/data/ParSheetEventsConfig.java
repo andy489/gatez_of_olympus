@@ -50,8 +50,6 @@ public class ParSheetEventsConfig implements Serializable {
         @Serial
         private static final long serialVersionUID = 1L;
 
-        private Integer groupStart;
-        private Integer groupEnd;
         private String title;
         private OddsType oddsType;
         private EventSource source;

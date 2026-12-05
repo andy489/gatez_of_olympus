@@ -17,7 +17,7 @@ public class AllowedBetSizeValidator implements ConstraintValidator<AllowedBetSi
             "12.00", "14.00", "16.00", "18.00", "20.00",
             "30.00", "40.00", "50.00", "60.00", "70.00", "80.00", "90.00", "100.00",
             "120.00", "140.00", "160.00", "180.00", "200.00"
-    ).map(BigDecimal::new).collect(Collectors.toUnmodifiableSet());
+    ).map(BigDecimal::new).map(BigDecimal::stripTrailingZeros).collect(Collectors.toUnmodifiableSet());
 
     public static final List<Double> ALLOWED_SORTED = ALLOWED.stream()
             .sorted(Comparator.naturalOrder())
@@ -42,6 +42,7 @@ public class AllowedBetSizeValidator implements ConstraintValidator<AllowedBetSi
             return false;
         }
         BigDecimal stake = BigDecimal.valueOf(d).stripTrailingZeros();
-        return ALLOWED.stream().anyMatch(a -> a.compareTo(stake) == 0);
+        // ALLOWED entries are pre-stripped, so an exact-scale-insensitive match is an O(1) hash lookup.
+        return ALLOWED.contains(stake);
     }
 }

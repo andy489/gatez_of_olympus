@@ -1,13 +1,20 @@
 package com.sportradar.gatez.rng;
 
 import lombok.Getter;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * Holds the predefined-sequence replay state for one {@link RNG}. Prototype-scoped so each RNG owns
+ * its own iterator and counters — this state is inherently per-request and must not be shared.
+ */
 @Component
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Getter
 public class PredefinedSequenceRNG {
 

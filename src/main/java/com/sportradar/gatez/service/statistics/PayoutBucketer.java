@@ -13,7 +13,7 @@ import java.util.List;
  * lands in the final, open-ended bucket. This reproduces the former power-of-2 scheme exactly when
  * the edges are {@code [0,1,2,4,8,...]}.
  */
-public final class PayoutBucketer {
+public final class PayoutBucketer implements Bucketer {
 
     private final double[] edges;
 
@@ -25,12 +25,14 @@ public final class PayoutBucketer {
     }
 
     /** Number of buckets including the reserved index-0 zero bucket; use to size hit arrays. */
+    @Override
     public int bucketCount() {
         // index 0 (zero bucket) + one bucket per edge after the first (ranges between consecutive edges).
         return edges.length;
     }
 
     /** Bucket index for a stake-multiplier value. {@code <= 0} → 0; otherwise a 1-based range index. */
+    @Override
     public int bucketOf(double value) {
         if (value <= 0.0) {
             return 0;
@@ -44,21 +46,14 @@ public final class PayoutBucketer {
     }
 
     /** Human-readable interval label for a bucket index (display-only; never parsed by clients). */
+    @Override
     public String label(int bucket) {
         if (bucket <= 0) {
             return "(0 : 0]";
         }
         if (bucket >= edges.length - 1) {
-            return "(" + fmt(edges[edges.length - 2]) + "+ )";
+            return "(" + Bucketer.fmt(edges[edges.length - 2]) + "+ )";
         }
-        return "(" + fmt(edges[bucket - 1]) + " : " + fmt(edges[bucket]) + "]";
-    }
-
-    /** Render whole numbers without a trailing ".0" so default labels match the former integer style. */
-    private static String fmt(double v) {
-        if (v == Math.rint(v) && !Double.isInfinite(v)) {
-            return Long.toString((long) v);
-        }
-        return Double.toString(v);
+        return "(" + Bucketer.fmt(edges[bucket - 1]) + " : " + Bucketer.fmt(edges[bucket]) + "]";
     }
 }

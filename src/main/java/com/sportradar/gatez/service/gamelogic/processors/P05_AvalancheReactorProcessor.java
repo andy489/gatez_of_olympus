@@ -89,9 +89,9 @@ public class P05_AvalancheReactorProcessor implements SlotSpinProcessor {
                     List<List<Integer>> grid = spinData.getGrid();
 
                     for (GridPosition gp : explodePositions) {
-                        explodeFallDto.getExplodeReels().add(gp.getReelInd());
-                        explodeFallDto.getExplodePositions().add(gp.getRowInd());
-                        explodeFallDto.getExplodeSymbolIds().add(grid.get(gp.getReelInd()).get(gp.getRowInd()));
+                        explodeFallDto.getExplodeReels().add(gp.reelInd());
+                        explodeFallDto.getExplodePositions().add(gp.rowInd());
+                        explodeFallDto.getExplodeSymbolIds().add(grid.get(gp.reelInd()).get(gp.rowInd()));
                     }
 
                     SlotGameStickyData holdStickyData = new SlotGameStickyData();

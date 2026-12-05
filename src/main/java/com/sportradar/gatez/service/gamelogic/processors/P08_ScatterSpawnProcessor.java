@@ -12,6 +12,7 @@ import lombok.experimental.Accessors;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.sportradar.gatez.service.gamelogic.core.util.HelperGameLogicMethods.indexesOf;
 import static com.sportradar.gatez.service.gamelogic.core.util.UtilConstants.isFreeSpinsLevel;
 
 /**
@@ -115,13 +116,5 @@ public class P08_ScatterSpawnProcessor implements SlotSpinProcessor {
         }
         if (freeRows.isEmpty()) return -1;
         return freeRows.get(slotContext.getRng().getUniformIndex(0, freeRows.size() - 1));
-    }
-
-    private List<Integer> indexesOf(List<?> list) {
-        List<Integer> indexes = new ArrayList<>(list.size());
-        for (int i = 0; i < list.size(); i++) {
-            indexes.add(i);
-        }
-        return indexes;
     }
 }

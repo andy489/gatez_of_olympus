@@ -4,16 +4,21 @@ import com.sportradar.gatez.service.gamelogic.core.SlotSpinProcessor;
 import com.sportradar.gatez.service.gamelogic.core.data.SlotContext;
 import com.sportradar.gatez.service.gamelogic.core.data.SlotGameStickyData;
 import com.sportradar.gatez.service.gamelogic.dto.SlotGameDto;
-import com.sportradar.gatez.service.gamelogic.dto.payout.BaseDto;
 import com.sportradar.gatez.service.gamelogic.dto.payout.SlotSphereMultiplierBonusDto;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static com.sportradar.gatez.service.gamelogic.core.util.HelperGameLogicMethods.roundToPrecision;
 import static com.sportradar.gatez.service.gamelogic.core.util.UtilConstants.isSpinRoot;
 
+@Setter
+@Accessors(chain = true)
 public class P07_PropertiesAdjustmentsProcessor implements SlotSpinProcessor {
+
+    /** Multiplier (sphere) symbol ids, injected from the tile registry — formerly a hardcoded 11..14. */
+    private List<Integer> multiplierSymbolIds;
 
     @Override
     public void processSpin(SlotGameDto spinData, SlotContext slotContext,
@@ -31,8 +36,7 @@ public class P07_PropertiesAdjustmentsProcessor implements SlotSpinProcessor {
             return;
         }
 
-        List<SlotGameDto> allSpins = new ArrayList<>();
-        collectAllSpinsRecursive(slotGameDto, allSpins);
+        List<SlotGameDto> allSpins = slotGameDto.collectReactionChain();
 
         int totalSpins = allSpins.size();
 
@@ -105,28 +109,12 @@ public class P07_PropertiesAdjustmentsProcessor implements SlotSpinProcessor {
             }
             int count = 0;
             for (Integer tileId : spin.getSlotGameStickyData().getStickyTileIds()) {
-                if (tileId != null && tileId >= 11 && tileId <= 14) {
+                if (tileId != null && multiplierSymbolIds != null && multiplierSymbolIds.contains(tileId)) {
                     count++;
                 }
             }
             max = Math.max(max, count);
         }
         return max;
-    }
-
-    private void collectAllSpinsRecursive(SlotGameDto current, List<SlotGameDto> result) {
-        if (current == null) {
-            return;
-        }
-
-        result.add(current);
-
-        if (current.getPayoutData() != null) {
-            for (BaseDto baseDto : current.getPayoutData()) {
-                if (baseDto instanceof SlotGameDto) {
-                    collectAllSpinsRecursive((SlotGameDto) baseDto, result);
-                }
-            }
-        }
     }
 }

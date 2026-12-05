@@ -96,4 +96,39 @@ public class SlotGameDto extends BaseDto implements Serializable {
             }
         }
     }
+
+    /**
+     * Every node of this spin's reaction chain (self first, then each nested reaction in order).
+     * Consolidates the per-processor {@code collectNodes}/{@code collectAllSpinsRecursive} walks.
+     */
+    public List<SlotGameDto> collectReactionChain() {
+        List<SlotGameDto> result = new ArrayList<>();
+        dfs(this, result);
+        return result;
+    }
+
+    /**
+     * The deepest node of this spin's reaction chain — the settled final screen. Follows the first
+     * nested {@code SlotGameDto} reaction at each level. Consolidates the identical per-processor
+     * {@code deepestReactionNode} helpers (P09/P10/P99).
+     */
+    public SlotGameDto deepestReactionNode() {
+        SlotGameDto current = this;
+        while (current != null) {
+            SlotGameDto child = null;
+            if (current.getPayoutData() != null) {
+                for (BaseDto dto : current.getPayoutData()) {
+                    if (dto instanceof SlotGameDto) {
+                        child = (SlotGameDto) dto;
+                        break;
+                    }
+                }
+            }
+            if (child == null) {
+                return current;
+            }
+            current = child;
+        }
+        return this;
+    }
 }

@@ -2,14 +2,25 @@ package com.sportradar.gatez.rng;
 
 import lombok.Getter;
 import org.apache.commons.rng.UniformRandomProvider;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 import static com.sportradar.gatez.service.gamelogic.core.util.UtilConstants.EPSILON;
 
+/**
+ * Per-operation random source. Prototype-scoped: each top-level engine operation (a spin, a
+ * predefined-sequence replay, a par-sheet run) obtains its own {@code RNG} via an
+ * {@link org.springframework.beans.factory.ObjectProvider} so that the mutable per-request state
+ * ({@code usePredefinedSequence}, call counters, and the wrapped {@link PredefinedSequenceRNG}
+ * iterator) is never shared across concurrent HTTP requests. The underlying Mersenne Twister is
+ * also prototype-scoped (see RNGConfig), so no two live RNGs share a non-thread-safe generator.
+ */
 @Service
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Getter
 public class RNG {
 

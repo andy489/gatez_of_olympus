@@ -16,7 +16,6 @@ import com.sportradar.gatez.service.statistics.ParSheetEventSink;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static com.sportradar.gatez.service.gamelogic.core.util.UtilConstants.isFreeSpinsLevel;
@@ -190,8 +189,7 @@ public class P99_ParSheetTrackingProcessor implements SlotSpinProcessor {
     private void stampFreeSpinsAwards(ParSheetEventSink sink, SlotGameDto baseSpin, SlotContext slotContext,
                                       double effectiveStake, boolean oncePerSpin,
                                       SlotFreeSpinsAwardDto.TriggerType wantedType, int eventId) {
-        List<SlotGameDto> nodes = new ArrayList<>();
-        collectNodes(baseSpin, nodes);
+        List<SlotGameDto> nodes = baseSpin.collectReactionChain();
 
         boolean awardPresent = false;
         for (SlotGameDto node : nodes) {
@@ -257,23 +255,8 @@ public class P99_ParSheetTrackingProcessor implements SlotSpinProcessor {
     }
 
     /** Depth-first collect of every nested {@link SlotGameDto} spin node (base + reactions + free spins). */
-    private void collectNodes(SlotGameDto current, List<SlotGameDto> out) {
-        if (current == null) {
-            return;
-        }
-        out.add(current);
-        if (current.getPayoutData() != null) {
-            for (BaseDto dto : current.getPayoutData()) {
-                if (dto instanceof SlotGameDto child) {
-                    collectNodes(child, out);
-                }
-            }
-        }
-    }
-
-    /** Scatter symbols visible on the base spin's final settled screen (scatters never explode). */
     private int countScattersOnFinalScreen(SlotGameDto spin) {
-        SlotGameDto finalNode = deepestReactionNode(spin);
+        SlotGameDto finalNode = spin.deepestReactionNode();
         if (finalNode == null || finalNode.getGrid() == null) {
             return 0;
         }
@@ -286,26 +269,5 @@ public class P99_ParSheetTrackingProcessor implements SlotSpinProcessor {
             }
         }
         return count;
-    }
-
-    /** Walk the nested reactor chain to its deepest (final settled) spin node. */
-    private SlotGameDto deepestReactionNode(SlotGameDto spin) {
-        SlotGameDto current = spin;
-        while (current != null) {
-            SlotGameDto child = null;
-            if (current.getPayoutData() != null) {
-                for (BaseDto dto : current.getPayoutData()) {
-                    if (dto instanceof SlotGameDto) {
-                        child = (SlotGameDto) dto;
-                        break;
-                    }
-                }
-            }
-            if (child == null) {
-                return current;
-            }
-            current = child;
-        }
-        return spin;
     }
 }

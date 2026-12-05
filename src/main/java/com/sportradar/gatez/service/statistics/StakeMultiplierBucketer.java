@@ -12,7 +12,7 @@ import java.util.List;
  * last stop lands in the open-ended top bucket. With stops {@code [0,1,5,10,...,500]} this
  * reproduces the former hand-authored intervals exactly.
  */
-public final class StakeMultiplierBucketer {
+public final class StakeMultiplierBucketer implements Bucketer {
 
     private final double[] stops;
 
@@ -24,11 +24,13 @@ public final class StakeMultiplierBucketer {
     }
 
     /** Number of buckets: the {@code 0x} zero bucket, one per interval, plus the open-ended top. */
+    @Override
     public int bucketCount() {
         return stops.length + 1;
     }
 
     /** Bucket index for a stake-multiplier value. {@code <= 0} → 0 (the {@code 0x} bucket). */
+    @Override
     public int bucketOf(double value) {
         if (value <= 0.0) {
             return 0;
@@ -42,6 +44,7 @@ public final class StakeMultiplierBucketer {
     }
 
     /** Human-readable label for a bucket index. */
+    @Override
     public String label(int bucket) {
         // Index 0 MUST be exactly "0x": frontend App.tsx (the stake-multiplier pie/table) filters the
         // zero bucket with `s.label !== '0x'` and renders Hold in its place. Changing this literal
@@ -50,15 +53,8 @@ public final class StakeMultiplierBucketer {
             return "0x";
         }
         if (bucket >= stops.length) {
-            return "(" + fmt(stops[stops.length - 1]) + "x +)";
+            return "(" + Bucketer.fmt(stops[stops.length - 1]) + "x +)";
         }
-        return "(" + fmt(stops[bucket - 1]) + " - " + fmt(stops[bucket]) + "x]";
-    }
-
-    private static String fmt(double v) {
-        if (v == Math.rint(v) && !Double.isInfinite(v)) {
-            return Long.toString((long) v);
-        }
-        return Double.toString(v);
+        return "(" + Bucketer.fmt(stops[bucket - 1]) + " - " + Bucketer.fmt(stops[bucket]) + "x]";
     }
 }

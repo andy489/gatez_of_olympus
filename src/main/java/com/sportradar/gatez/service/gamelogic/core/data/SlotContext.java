@@ -2,7 +2,6 @@ package com.sportradar.gatez.service.gamelogic.core.data;
 
 import com.sportradar.gatez.rng.RNG;
 import com.sportradar.gatez.service.gamelogic.core.SlotSpinProcessor;
-import com.sportradar.gatez.service.gamelogic.core.SpinHandlers;
 import com.sportradar.gatez.service.gamelogic.dto.SlotGameDto;
 import com.sportradar.gatez.service.gamelogic.enumerated.PayTableType;
 import com.sportradar.gatez.service.gamelogic.enumerated.ReactorMode;
@@ -24,9 +23,15 @@ import static com.sportradar.gatez.service.gamelogic.core.util.UtilConstants.*;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ToString(callSuper = true)
+@ToString
 @NoArgsConstructor
-public class SlotContext extends SpinHandlers implements Serializable {
+public class SlotContext implements Serializable {
+
+    /**
+     * The ordered processor chain for this context. Formerly inherited from {@code SpinHandlers}
+     * (inheritance used purely to reuse one field); now held directly by composition.
+     */
+    protected List<SlotSpinProcessor> spinProcessors = new ArrayList<>();
 
     protected transient RNG rng;
 
@@ -60,6 +65,59 @@ public class SlotContext extends SpinHandlers implements Serializable {
     protected ParSheetEventsConfig parSheetEvents;
 
     protected Integer afterDecimalPrecision = 2;
+
+    /**
+     * Copy constructor — produces an independent {@code SlotContext} from a template. Scalars and
+     * enums are shared (immutable); every mutable collection the engine may touch per request is
+     * deep-copied so concurrent requests never mutate shared state. Replaces the former hand-rolled
+     * {@code copyAllProperties} in {@code GatezOfOlympusSlotGame}. The {@code rng} is deliberately
+     * NOT copied: randomness is bound per operation after the copy is made.
+     */
+    public SlotContext(SlotContext source) {
+        this.gameName = source.gameName;
+        this.slotId = source.slotId;
+        this.version = source.version;
+        this.payTableType = source.payTableType;
+        this.strategy = source.strategy;
+        this.avalancheMode = source.avalancheMode;
+        this.minMatch = source.minMatch;
+        this.multiplierSpawn = source.multiplierSpawn;
+        this.freeSpins = source.freeSpins;
+        this.parSheetEvents = source.parSheetEvents;
+        this.afterDecimalPrecision = source.afterDecimalPrecision;
+
+        this.metadata = source.metadata == null ? null : new java.util.LinkedHashMap<>(source.metadata);
+        this.sharpRtp = source.sharpRtp == null ? null : new java.util.EnumMap<>(source.sharpRtp);
+        this.gridDim = source.gridDim == null ? null : new ArrayList<>(source.gridDim);
+        this.recursionLevelsDescriptor =
+                source.recursionLevelsDescriptor == null ? null : new TreeMap<>(source.recursionLevelsDescriptor);
+        this.tileNames = source.tileNames == null ? null : new TreeMap<>(source.tileNames);
+        this.settingsReelSetIndexes =
+                source.settingsReelSetIndexes == null ? null : new ArrayList<>(source.settingsReelSetIndexes);
+        this.reelSetIndexes = source.reelSetIndexes == null ? null : new TreeMap<>(source.reelSetIndexes);
+        this.reelSetChances = source.reelSetChances == null ? null : new TreeMap<>(source.reelSetChances);
+        this.reelSets = source.reelSets == null ? null : new ArrayList<>(source.reelSets);
+
+        if (source.tileIds != null) {
+            Map<String, List<Integer>> ids = new TreeMap<>();
+            source.tileIds.forEach((k, v) -> ids.put(k, new ArrayList<>(v)));
+            this.tileIds = ids;
+        }
+
+        if (source.payTable != null) {
+            Map<Integer, TreeMap<Integer, Double>> table = new TreeMap<>();
+            source.payTable.forEach((k, v) -> table.put(k, new TreeMap<>(v)));
+            this.payTable = table;
+        }
+
+        if (source.bonuses != null) {
+            List<BonusConfig> copied = new ArrayList<>();
+            for (BonusConfig b : source.bonuses) {
+                copied.add(new BonusConfig().setId(b.getId()).setName(b.getName()).setEnabled(b.isEnabled()));
+            }
+            this.bonuses = copied;
+        }
+    }
 
     public SlotGameDto createSlotSpin(int reelsSetIndex, List<Integer> reelsStopPositions,
                                       double stake, SlotGameStickyData slotGameStickyData, int recursionLevel) {

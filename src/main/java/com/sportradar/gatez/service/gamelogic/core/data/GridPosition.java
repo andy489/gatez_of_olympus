@@ -1,78 +1,31 @@
 package com.sportradar.gatez.service.gamelogic.core.data;
 
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
-import lombok.experimental.Accessors;
-
-import java.io.Serial;
 import java.io.Serializable;
-import java.util.Objects;
 
-@Getter
-@Setter
-@Accessors(chain = true)
-@ToString
-public class GridPosition implements Comparable<GridPosition>, Serializable {
+/**
+ * An immutable (reel, row) coordinate on the slot grid. Both indices are non-negative.
+ *
+ * <p>Formerly a mutable Lombok bean whose hand-rolled {@code hashCode} multiplied the component
+ * hashes ({@code 31 * result * rowHash}), so any coordinate on reel 0 or row 0 hashed to 0 and
+ * collided en masse in the {@link java.util.HashSet} of explode positions. As a record, equality
+ * and hashing are compiler-generated and correct.
+ */
+public record GridPosition(int reelInd, int rowInd)
+        implements Comparable<GridPosition>, Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
-
-    protected Integer reelInd;
-
-    protected Integer rowInd;
-
-    public static GridPosition of(Integer reelInd, Integer rowInd) {
-        return new GridPosition(reelInd, rowInd);
-    }
-
-    public GridPosition() {
-        this.reelInd = -1;
-        this.rowInd = -1;
-    }
-
-    public GridPosition(Integer reelInd, Integer rowInd) {
+    public GridPosition {
         if (reelInd < 0 || rowInd < 0) {
             throw new IllegalArgumentException("[ERR] Reel ind and row ind must be non-negative");
         }
-
-        this.reelInd = reelInd;
-        this.rowInd = rowInd;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-
-        GridPosition other = (GridPosition) o;
-
-        if (!Objects.equals(reelInd, other.reelInd)) {
-            return false;
-        }
-
-        return (Objects.equals(rowInd, other.rowInd));
-    }
-
-    @Override
-    public int hashCode() {
-        int result = reelInd != null ? reelInd.hashCode() : 0;
-        result = 31 * result * (rowInd != null ? rowInd.hashCode() : 0);
-
-        return result;
+    public static GridPosition of(int reelInd, int rowInd) {
+        return new GridPosition(reelInd, rowInd);
     }
 
     @Override
     public int compareTo(GridPosition o) {
-        if (this.reelInd.equals(o.reelInd)) {
-            return this.rowInd.compareTo(o.rowInd);
-        }
-
-        return this.reelInd.compareTo(o.reelInd);
+        int byReel = Integer.compare(this.reelInd, o.reelInd);
+        return byReel != 0 ? byReel : Integer.compare(this.rowInd, o.rowInd);
     }
 }

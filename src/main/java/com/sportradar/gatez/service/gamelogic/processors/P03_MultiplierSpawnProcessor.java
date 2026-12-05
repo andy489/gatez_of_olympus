@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static com.sportradar.gatez.service.gamelogic.core.util.HelperGameLogicMethods.indexesOf;
+
 /**
  * Injects multiplier (sphere) symbols onto the screen after it is populated and before payouts
  * are evaluated. Zero, one, or two multiplier symbols may land per reel. Each spawned symbol is
@@ -98,13 +100,5 @@ public class P03_MultiplierSpawnProcessor implements SlotSpinProcessor {
         MultiplierSpawnConfig.ValueTier tier = tiers.get(symbolId);
         int idx = slotContext.getRng().getWeightedIndex(indexesOf(tier.getValues()), tier.getChances());
         return tier.getValues().get(idx);
-    }
-
-    private List<Integer> indexesOf(List<?> list) {
-        List<Integer> indexes = new ArrayList<>(list.size());
-        for (int i = 0; i < list.size(); i++) {
-            indexes.add(i);
-        }
-        return indexes;
     }
 }

@@ -5,7 +5,6 @@ import com.sportradar.gatez.service.gamelogic.core.data.FreeSpinsConfig;
 import com.sportradar.gatez.service.gamelogic.core.data.SlotContext;
 import com.sportradar.gatez.service.gamelogic.core.data.SlotGameStickyData;
 import com.sportradar.gatez.service.gamelogic.dto.SlotGameDto;
-import com.sportradar.gatez.service.gamelogic.dto.payout.BaseDto;
 import com.sportradar.gatez.service.gamelogic.dto.payout.SlotFreeSpinsAwardDto;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,6 +12,7 @@ import lombok.experimental.Accessors;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.sportradar.gatez.service.gamelogic.core.util.HelperGameLogicMethods.indexesOf;
 import static com.sportradar.gatez.service.gamelogic.core.util.HelperGameLogicMethods.roundToPrecision;
 import static com.sportradar.gatez.service.gamelogic.core.util.UtilConstants.FREE_SPINS_RECURSION_BASE;
 
@@ -172,7 +172,7 @@ public class P10_FreeSpinsProcessor implements SlotSpinProcessor {
      * explode, so the deepest reactor node holds the full set that landed over the sequence.
      */
     int countScattersOnFinalScreen(SlotGameDto spin) {
-        SlotGameDto finalNode = deepestReactionNode(spin);
+        SlotGameDto finalNode = spin.deepestReactionNode();
         if (finalNode == null || finalNode.getGrid() == null) {
             return 0;
         }
@@ -187,60 +187,15 @@ public class P10_FreeSpinsProcessor implements SlotSpinProcessor {
         return count;
     }
 
-    /** Walk the nested reactor chain to its deepest spin node. */
-    private SlotGameDto deepestReactionNode(SlotGameDto spin) {
-        SlotGameDto current = spin;
-        while (current != null) {
-            SlotGameDto child = null;
-            if (current.getPayoutData() != null) {
-                for (BaseDto dto : current.getPayoutData()) {
-                    if (dto instanceof SlotGameDto) {
-                        child = (SlotGameDto) dto;
-                        break;
-                    }
-                }
-            }
-            if (child == null) {
-                return current;
-            }
-            current = child;
-        }
-        return spin;
-    }
-
     /** Highest accumulated multiplier seen anywhere in the free spin's chain (the deepest node holds it). */
     private int resolveAccumulatedMultiplier(SlotGameDto freeSpin, int fallback) {
         int max = fallback;
-        List<SlotGameDto> nodes = new ArrayList<>();
-        collect(freeSpin, nodes);
-        for (SlotGameDto node : nodes) {
+        for (SlotGameDto node : freeSpin.collectReactionChain()) {
             if (node.getSlotGameStickyData() != null
                     && node.getSlotGameStickyData().getAccumulatedMultiplier() != null) {
                 max = Math.max(max, node.getSlotGameStickyData().getAccumulatedMultiplier());
             }
         }
         return max;
-    }
-
-    private void collect(SlotGameDto current, List<SlotGameDto> out) {
-        if (current == null) {
-            return;
-        }
-        out.add(current);
-        if (current.getPayoutData() != null) {
-            for (BaseDto dto : current.getPayoutData()) {
-                if (dto instanceof SlotGameDto) {
-                    collect((SlotGameDto) dto, out);
-                }
-            }
-        }
-    }
-
-    private List<Integer> indexesOf(List<?> list) {
-        List<Integer> indexes = new ArrayList<>(list.size());
-        for (int i = 0; i < list.size(); i++) {
-            indexes.add(i);
-        }
-        return indexes;
     }
 }

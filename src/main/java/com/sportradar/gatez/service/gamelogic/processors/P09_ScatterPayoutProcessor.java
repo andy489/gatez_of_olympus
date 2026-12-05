@@ -4,7 +4,6 @@ import com.sportradar.gatez.service.gamelogic.core.SlotSpinProcessor;
 import com.sportradar.gatez.service.gamelogic.core.data.SlotContext;
 import com.sportradar.gatez.service.gamelogic.core.data.SlotGameStickyData;
 import com.sportradar.gatez.service.gamelogic.dto.SlotGameDto;
-import com.sportradar.gatez.service.gamelogic.dto.payout.BaseDto;
 import com.sportradar.gatez.service.gamelogic.dto.payout.SlotContactDto;
 import com.sportradar.gatez.service.gamelogic.dto.payout.SlotContactsDto;
 import com.sportradar.gatez.service.gamelogic.enumerated.MatchType;
@@ -53,7 +52,7 @@ public class P09_ScatterPayoutProcessor implements SlotSpinProcessor {
             return;
         }
 
-        SlotGameDto finalNode = deepestReactionNode(spinData);
+        SlotGameDto finalNode = spinData.deepestReactionNode();
         if (finalNode == null || finalNode.getGrid() == null) {
             return;
         }
@@ -124,26 +123,5 @@ public class P09_ScatterPayoutProcessor implements SlotSpinProcessor {
             total += rows.size();
         }
         return total;
-    }
-
-    /** Walk the nested reactor chain to its deepest (final settled) spin node. */
-    private SlotGameDto deepestReactionNode(SlotGameDto spin) {
-        SlotGameDto current = spin;
-        while (current != null) {
-            SlotGameDto child = null;
-            if (current.getPayoutData() != null) {
-                for (BaseDto dto : current.getPayoutData()) {
-                    if (dto instanceof SlotGameDto) {
-                        child = (SlotGameDto) dto;
-                        break;
-                    }
-                }
-            }
-            if (child == null) {
-                return current;
-            }
-            current = child;
-        }
-        return spin;
     }
 }

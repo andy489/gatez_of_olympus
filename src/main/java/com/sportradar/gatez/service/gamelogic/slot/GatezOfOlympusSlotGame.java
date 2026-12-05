@@ -9,8 +9,6 @@ import lombok.experimental.Accessors;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
 
 @Getter
 @Setter
@@ -25,6 +23,11 @@ public class GatezOfOlympusSlotGame extends SlotContext {
 
     public GatezOfOlympusSlotGame() {
         super();
+    }
+
+    /** Builds a request-scoped game from a config template via the {@link SlotContext} copy constructor. */
+    public GatezOfOlympusSlotGame(SlotContext source) {
+        super(source);
     }
 
     public void initializeProcessorsIfNeeded() {
@@ -66,7 +69,8 @@ public class GatezOfOlympusSlotGame extends SlotContext {
 
         P06_SlotSumPayoutsProcessor p06 = new P06_SlotSumPayoutsProcessor();
 
-        P07_PropertiesAdjustmentsProcessor p07 = new P07_PropertiesAdjustmentsProcessor();
+        P07_PropertiesAdjustmentsProcessor p07 = new P07_PropertiesAdjustmentsProcessor()
+                .setMultiplierSymbolIds(tileIds.get("multiplier"));
 
         P09_ScatterPayoutProcessor p09 = new P09_ScatterPayoutProcessor()
                 .setScatterPayouts(freeSpins != null && freeSpins.getScatterSpawn() != null
@@ -117,95 +121,9 @@ public class GatezOfOlympusSlotGame extends SlotContext {
     }
 
     public static GatezOfOlympusSlotGame createWithRNG(RNG rng, SlotContext baseConfig) {
-        GatezOfOlympusSlotGame game = new GatezOfOlympusSlotGame();
-
+        GatezOfOlympusSlotGame game = new GatezOfOlympusSlotGame(baseConfig);
         game.setRng(rng);
-
-        copyAllProperties(baseConfig, game);
-
         game.initializeProcessorsIfNeeded();
-
         return game;
-    }
-
-    private static void copyAllProperties(SlotContext source, GatezOfOlympusSlotGame target) {
-        target.setGameName(source.getGameName());
-        target.setSlotId(source.getSlotId());
-        target.setVersion(source.getVersion());
-        target.setSharpRtp(source.getSharpRtp());
-        target.setPayTableType(source.getPayTableType());
-        target.setStrategy(source.getStrategy());
-        target.setMinMatch(source.getMinMatch());
-        target.setMultiplierSpawn(source.getMultiplierSpawn());
-        target.setFreeSpins(source.getFreeSpins());
-        target.setParSheetEvents(source.getParSheetEvents());
-        target.setAfterDecimalPrecision(source.getAfterDecimalPrecision());
-        target.setAvalancheMode(source.getAvalancheMode());
-
-        if (source.getGridDim() != null) {
-            target.setGridDim(new ArrayList<>(source.getGridDim()));
-        }
-
-        if (source.getRecursionLevelsDescriptor() != null) {
-            target.setRecursionLevelsDescriptor(copyMap(source.getRecursionLevelsDescriptor()));
-        }
-
-        if (source.getTileIds() != null) {
-            target.setTileIds(copyStringListMap(source.getTileIds()));
-        }
-
-        if (source.getTileNames() != null) {
-            target.setTileNames(copyMap(source.getTileNames()));
-        }
-
-        if (source.getReelSets() != null) {
-            target.setReelSets(new ArrayList<>(source.getReelSets()));
-        }
-
-        if (source.getReelSetIndexes() != null) {
-            target.setReelSetIndexes(source.getReelSetIndexes());
-        }
-
-        if (source.getReelSetChances() != null) {
-            target.setReelSetChances(source.getReelSetChances());
-        }
-
-        if (source.getPayTable() != null) {
-            Map<Integer, TreeMap<Integer, Double>> copiedPayTable = new TreeMap<>();
-            for (Map.Entry<Integer, TreeMap<Integer, Double>> entry : source.getPayTable().entrySet()) {
-                copiedPayTable.put(entry.getKey(), new TreeMap<>(entry.getValue()));
-            }
-            target.setPayTable(copiedPayTable);
-        }
-
-        if (source.getBonuses() != null) {
-            List<com.sportradar.gatez.service.gamelogic.core.data.BonusConfig> copiedBonuses = new ArrayList<>();
-            for (com.sportradar.gatez.service.gamelogic.core.data.BonusConfig b : source.getBonuses()) {
-                copiedBonuses.add(new com.sportradar.gatez.service.gamelogic.core.data.BonusConfig()
-                        .setId(b.getId())
-                        .setName(b.getName())
-                        .setEnabled(b.isEnabled()));
-            }
-            target.setBonuses(copiedBonuses);
-        }
-
-        if (source.getSpinProcessors() != null) {
-            target.getSpinProcessors().clear();
-            target.getSpinProcessors().addAll(source.getSpinProcessors());
-        }
-    }
-
-    private static <K, V> Map<K, V> copyMap(Map<K, V> original) {
-        if (original == null) return null;
-        return new TreeMap<>(original);
-    }
-
-    private static Map<String, List<Integer>> copyStringListMap(Map<String, List<Integer>> original) {
-        if (original == null) return null;
-        Map<String, List<Integer>> copy = new TreeMap<>();
-        for (Map.Entry<String, List<Integer>> entry : original.entrySet()) {
-            copy.put(entry.getKey(), new ArrayList<>(entry.getValue()));
-        }
-        return copy;
     }
 }

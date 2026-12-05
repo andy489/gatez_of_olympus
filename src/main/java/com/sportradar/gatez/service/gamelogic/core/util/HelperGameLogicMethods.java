@@ -9,16 +9,18 @@ import java.util.TreeSet;
 
 public class HelperGameLogicMethods {
 
+    /** The index list {@code [0, 1, ..., list.size()-1]} — the positional domain for a weighted draw. */
+    public static List<Integer> indexesOf(List<?> list) {
+        List<Integer> indexes = new ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) {
+            indexes.add(i);
+        }
+        return indexes;
+    }
+
+    /** Wraps a (possibly negative or over-length) reel stop position into {@code [0, reelSize)}. */
     public static int fit(int reelStopPos, int reelSize) {
-        if (reelStopPos < 0) {
-            return fit(reelStopPos + reelSize, reelSize);
-        }
-
-        if (reelStopPos >= reelSize) {
-            return reelStopPos % reelSize;
-        }
-
-        return reelStopPos;
+        return ((reelStopPos % reelSize) + reelSize) % reelSize;
     }
 
     public static List<List<Integer>> copyGrid(List<List<Integer>> grid) {
