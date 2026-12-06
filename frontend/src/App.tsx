@@ -1333,7 +1333,7 @@ function SequenceTab({ active }: { active: boolean }) {
         <label>
           {t('sequence.label')} <small>{t('sequence.labelHint')}</small>
           <input type="text" value={sequence} placeholder="3,7,2,5,1,4,8,0,6,9"
-            onChange={e => setSequence(e.target.value)} style={{ width: '320px' }} />
+            onChange={e => setSequence(e.target.value)} className="sequence-input" />
         </label>
         <button className="btn-primary" onClick={run} disabled={loading || !sequence.trim()}>
           {loading ? t('sequence.buttonLoading') : t('sequence.button')}
