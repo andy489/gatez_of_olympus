@@ -125,7 +125,7 @@ gatez_of_olympus/
 │
 ├── lab/                            # Design artifacts (not runtime inputs)
 │   ├── gatez-of-olympus-reel-sets-architecture-and-design.json   # Reel-strip design rationale
-│   └── gatez-of-olympus-par-sheet-50m-spins-stake-1.pdf          # Reference par sheet (50M spins, stake 1.0)
+│   └── gatez-of-olympus-par-sheet-100m-spins-stake-1.pdf          # Reference par sheet (100M spins, stake 1.0)
 │
 ├── last_spin/                      # Captured spin JSON used as a reference/replay fixture
 │
@@ -305,4 +305,4 @@ gatez_of_olympus/
 | [`SPECIFICATION.md`](./SPECIFICATION.md) | Game design — rules, mechanics, bonuses, pay table. |
 | [`README.md`](./README.md) | Quick start, REST API examples, key-document index. |
 | [`src/main/resources/config/gatez-of-olympus-math-config.json`](./src/main/resources/config/gatez-of-olympus-math-config.json) | Math certificate — single source of truth for all game math. |
-| [`lab/gatez-of-olympus-par-sheet-50m-spins-stake=1,00-rtp=9614.pdf`](./lab/gatez-of-olympus-par-sheet-50m-spins-stake%3D1%2C00-rtp%3D9614.pdf) | Reference par sheet — 50M spins @ stake 1.00 (RTP ≈ 96.14%). |
+| [`lab/gatez-of-olympus-par-sheet-100m-spins-stake=1,00-rtp=9614.pdf`](./lab/gatez-of-olympus-par-sheet-100m-spins-stake%3D1%2C00-rtp%3D9614.pdf) | Reference par sheet — 100M spins @ stake 1.00 (RTP ≈ 96.14%). |
