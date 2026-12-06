@@ -1,280 +1,108 @@
 # Gatez of Olympus — Solution & Architecture Reference
 
-Architectural companion to [`SPECIFICATION.md`](./SPECIFICATION.md) (the game design) and
-[`CLAUDE.md`](./CLAUDE.md) (contributor guidance). This document describes *how* the engine is built;
-the spec describes *what* it must do.
+How the engine is built and *why* — the architectural decisions behind the code. For *what* the game
+must do see [`SPECIFICATION.md`](./SPECIFICATION.md); for the file-by-file map see
+[Project Structure](#project-structure) at the end.
 
 ---
 
-## Table of Contents
+## Slot engine: a config-driven processor chain
 
-- [Endpoints](#endpoints)
-  - [GET /slot/spin](#get-slotspin)
-  - [GET /slot/par-sheet](#get-slotpar-sheet)
-  - [GET /slot/spin/sequence](#get-slotspinsequence)
-  - [GET /slot/settings · /sim-config · /ui-config](#get-slotsettings--sim-config--ui-config)
-- [Game Mechanics](#game-mechanics)
-  - [Screen](#screen)
-  - [Symbols](#symbols)
-  - [Pay Table](#pay-table)
-  - [Scatter Pays](#scatter-pays)
-  - [Reactor (Cascade)](#reactor-cascade)
-  - [Reactor Modes](#reactor-modes)
-  - [Multiplier Spheres](#multiplier-spheres)
-  - [Free Spins & Retriggers](#free-spins--retriggers)
-- [Spin Response Structure](#spin-response-structure)
-- [Configuration](#configuration)
-- [Project Structure](#project-structure)
+The engine is a **Chain of Responsibility**. Each step of a spin is a small `SlotSpinProcessor`
+(`P01`…`P99`), and `GatezOfOlympusSlotGame` assembles an ordered list of them per request, then runs
+them in turn over a mutable `SlotGameDto`. The order encodes the game flow:
 
----
+| Step | Responsibility |
+|------|----------------|
+| `P01_StickyApplier` | Overlay surviving / sticky tiles from the previous cascade |
+| `P02_PopulateScreen` | Fill the 6×5 grid from a reel strip (or weighted RNG) |
+| `P03_MultiplierSpawn` | Inject multiplier spheres from weighted per-level tables |
+| `P08_ScatterSpawn` | Inject Zeus scatters from weighted per-level tables |
+| `P04_ScatterPayoutStrategy` | Detect scatter-pays wins (always on) |
+| `P05_AvalancheReactor` | Build explode/fall data and **recurse** the next cascade |
+| `P09_ScatterPayout` | Scatter-specific payout |
+| `P06_SlotSumPayouts` | Sum win amounts at each level |
+| `P07_PropertiesAdjustments` | Apply the combined multiplier boost; stamp win fields on the tree |
+| `P10_FreeSpins` | Trigger and run the whole free-spins session |
+| `P99_ParSheetTracking` | Emit par-sheet events (no-op on normal `/spin`) |
 
-## Endpoints
+**Why a chain:** each rule is isolated, independently testable, and toggled in or out by the `bonuses`
+registry — e.g. `P03`/`P08`/`P09`/`P10` are only added when their bonus is enabled, so disabling a
+feature removes its step rather than branching inside a monolith. The whole design is **config-driven**:
+`SlotContextFactory` deserializes `gatez-of-olympus-math-config.json` into a `SlotContext` (the math
+certificate), and nothing about pay table, reel sets, spawn tables, or free-spins parameters is
+hardcoded. Each request works on a **deep copy** of the context so concurrent spins never share state.
 
-### GET /slot/spin
+This follows the two reference engines (`../reactor` for the chain + recursion, `../f`/CherryBreeze for
+the `SlotGame` / `SlotSpinProcessor` pipeline and par-sheet simulation).
 
-Performs a single spin. Returns a linearized list of `SlotGameDto` nodes — one per cascade level
-(recursion level 0 = initial spin, level 1 = first cascade, …; free spins run at levels 1000+).
+## Recursion level: one integer says where we are
 
-| Parameter | Type   | Required | Description                                                      |
-|-----------|--------|----------|------------------------------------------------------------------|
-| `stake`   | Double | Yes      | Bet amount. Must be one of the allowed bet sizes (0.20 … 200.00).|
+A single `recursionLevel` int threaded through every processor tells the engine both **what phase**
+it is in and **which config rows** to read:
 
-```bash
-curl "http://localhost:8080/slot/spin?stake=1.00"
-```
+- **Base game** runs at levels `0, 1, 2, …` — `0` is the initial spin, each cascade increments.
+- **Free spins** run at levels `1000, 1001, 1002, …` — `1000` is a free-spin's main screen, `1001`+ its
+  cascades (`UtilConstants.FREE_SPINS_RECURSION_BASE = 1000`).
 
-**Response:** `List<SlotGameDto>` — one entry per cascade level. Each node contains:
-- `grid` — the 6×5 symbol grid at this cascade level
-- `payoutData` — payout events (`contacts` → winning symbol groups, `explode_fall` → animation data,
-  `multiplier_spawn` / `scatter_spawn` → special-symbol placement, `free_spins_award` → FS awards)
-- `winAmount` — raw win at this cascade level
-- `accumulatedWinAmount` — running raw total within this phase
-- `cumulativeWinAmount` — boosted total; on the base root this is the grand total that drives RTP
-- `totalWinAfterMultipliers` — stamped on the last cascade of the base game and of the free-spins round
-- `spinNum`, `totalSpins`, `reelStopPositions`, `recursionLevel`
+Helpers make the intent explicit: `isSpinRoot(level)` (`0` or `1000`) distinguishes a fresh spin from a
+cascade, and `isFreeSpinsLevel(level)` (`≥ 1000`) selects free-spins behaviour and config. The level-
+keyed config tables (`reelSetChances`, `multiplierSpawn`, `scatterSpawn.spawnCountChances*`) are
+`TreeMap`s read with `floorEntry(level)`, so a row is a **threshold**: level 3 uses the `2` row if no
+`3` exists, and a `5`/`1005` row is the "cascade 5+" ceiling for everything deeper. This is how the same
+code produces different odds on the main screen vs. each successive cascade without special-casing.
 
----
+## Random numbers: Mersenne Twister, request-scoped, replayable
 
-### GET /slot/par-sheet
+Randomness is behind an `RNG` abstraction backed by a **Mersenne Twister** (Apache commons-rng
+`UniformRandomProvider`). commons-rng providers are **not thread-safe**, so both the provider bean and
+the `RNG` are **prototype-scoped**: every top-level engine operation (a spin, a simulation partition, a
+sequence replay) gets its own generator, never shared across concurrent HTTP requests. Seeding is
+`SecureRandom`-backed (no `System.currentTimeMillis()` seed).
 
-Runs a large Monte-Carlo simulation and returns the full regulator par-sheet dataset: RTP/hold,
-stake-multiplier and payout distributions, per-symbol and per-multiplier hit rates, bonus hit rates
-(Free Spins / Retriggers / Multipliers), and the cascade-level distribution.
+For deterministic QA, `PredefinedSequenceRNG` replays a fixed list of values and falls back to the
+Mersenne Twister when exhausted; the response's `randomRNGUsed` count reports how much of the tail was
+random, so a sequence long enough to leave `randomRNGUsed = 0` replays byte-for-byte.
 
-| Parameter | Type    | Required | Default   | Description                                                                 |
-|-----------|---------|----------|-----------|-----------------------------------------------------------------------------|
-| `spins`   | Integer | No       | `1000000` | Spins to simulate. Floor and cap are config-driven (`GET /slot/sim-config`).|
-| `stake`   | Double  | No       | `1.00`    | Bet amount per spin. Must be an allowed bet size.                           |
+## Simulator: parallel partitions, streaming statistics
 
-```bash
-curl "http://localhost:8080/slot/par-sheet?spins=1000000&stake=1.00"
-```
+The par-sheet simulation splits `spins` across a `ForkJoinPool` sized by `threadCount`
+(`-1` = all cores). Spins are distributed as evenly as possible (the first `spins % nThreads`
+partitions take one extra), each partition runs the same engine on its own `RNG`, and the partition
+results are merged. Statistics are accumulated **online** (Welford mean/variance via `RunningStat`, plus
+bucketers for payout-vs-stake and stake-multiplier histograms) so memory stays flat regardless of run
+size. The run-harness config is deliberately separate from the math certificate: `simulator-config.json`
+holds the spins floor/cap (the **sole** cap — no hardcoded ceiling), thread count, bucket edges and
+volatility tiers, and never rides on the regulator-signed `SlotContext`.
 
-**Response:** `ParSheetDto` — `rtp`, `hold`, `stdDev`, volatility tier, `bonusStats` (per-bonus
-`hits` / `hitRate` / `oneInX` / `rtpContribution`), payout-vs-stake buckets, stake-multiplier
-distribution, scatter-count distribution, and tile/multiplier hit-rate tables. The spins floor/cap
-live solely in `simulator-config.json` (no hardcoded ceiling); an out-of-range request returns a
-`400` naming the configured bound.
+## Core DTO & response structure
 
----
+One recursive type, `SlotGameDto`, models a spin node: its `grid`, `reelStopPositions`,
+`recursionLevel`, the four win fields below, and a `payoutData` list. The engine builds a **tree**
+(each cascade nested under its parent; free spins nested under the base root), then `linearize()`
+flattens it depth-first into the flat `List<SlotGameDto>` the frontend renders.
 
-### GET /slot/spin/sequence
+**The four win fields** (deliberately distinct):
+- `winAmount` — raw win at this one node
+- `accumulatedWinAmount` — running raw total **within the current phase** (base game, or the FS round)
+- `cumulativeWinAmount` — the **boosted** total; on the base root this is the grand total that drives RTP
+- `totalWinAfterMultipliers` — raw accumulated win × accumulated multiplier, stamped only on the node
+  that ends each phase (last base cascade, last cascade of the last free spin)
 
-Executes a spin with a **predefined RNG sequence** for deterministic QA replay. Values are separated
-by commas or underscores. When the sequence is exhausted it falls back to random
-(`randomRNGUsed > 0` in the response marks that the tail was random).
+**`payoutData` is polymorphic.** `BaseDto` uses Jackson `@JsonTypeInfo`/`@JsonSubTypes` with a `type`
+discriminator, so one list carries heterogeneous events the UI dispatches on by `type`:
 
-```bash
-curl "http://localhost:8080/slot/spin/sequence?stake=1.00&sequence=3_7_2_5_1_4"
-```
+| `type` | Meaning |
+|--------|---------|
+| `contacts` / `contact` | A spin level's winning groups; each `contact` is one winning symbol group (`singularPayout` vs `multipliedPayout` = before/after sphere multipliers) |
+| `explode_fall` | Reactor animation data (which cells explode and fall) |
+| `multiplier_spawn` / `held_multipliers` / `sphere_multiplier_bonus` | Multiplier-sphere placement, held values, and the per-spin sphere bonus |
+| `scatter_spawn` | Zeus scatter placement |
+| `free_spins_award` | A free-spins trigger/retrigger award (carries the par-sheet-only main/retrigger split) |
 
----
-
-### GET /slot/settings · /sim-config · /ui-config
-
-- **`/slot/settings`** → `SettingsDto`: game name, grid dimensions, tile IDs/names, pay table, reel
-  sets, min-match threshold, reactor mode, and the allowed bet sizes.
-- **`/slot/sim-config`** → `SimulatorConfig`: run-harness limits (spins floor/cap, default spins/stake),
-  thread count, payout-bucket edges, stake-multiplier stops, volatility tiers.
-- **`/slot/ui-config`** → default theme, default language, and the available languages for the frontend.
-
----
-
-## Game Mechanics
-
-### Screen
-
-A **6 reels × 5 rows** grid — 30 symbol positions.
-
-### Symbols
-
-| ID | Name | Category |
-|----|------|----------|
-| 1  | BlueGem | Junior |
-| 2  | GreenGem | Junior |
-| 3  | YellowGem | Junior |
-| 4  | PurpleGem | Junior |
-| 5  | RedGem | Junior |
-| 6  | Goblet | Senior |
-| 7  | Ring | Senior |
-| 8  | Hourglass | Senior |
-| 9  | Crown | Senior |
-| 10 | Zeus | Scatter |
-| 11 | GreenSphere | Multiplier |
-| 12 | BlueSphere | Multiplier |
-| 13 | PurpleSphere | Multiplier |
-| 14 | RedSphere | Multiplier |
-
-### Pay Table
-
-Payout multipliers are applied to the total stake. Lookup is `INTERVAL_BASED` — the largest threshold
-≤ symbol count wins.
-
-**Junior symbols** (IDs 1–5):
-
-| Count | 1 (BlueGem) | 2 (GreenGem) | 3 (YellowGem) | 4 (PurpleGem) | 5 (RedGem) |
-|-------|-------------|--------------|----------------|----------------|------------|
-| 8–9   | 0.20×       | 0.40×        | 0.50×          | 0.80×          | 1.00×      |
-| 10–11 | 0.40×       | 0.80×        | 1.00×          | 1.20×          | 1.50×      |
-| 12–15 | 0.80×       | 1.60×        | 2.50×          | 3.00×          | 4.00×      |
-| 16–30 | 2.00×       | 4.00×        | 5.00×          | 6.00×          | 10.00×     |
-
-**Senior symbols** (IDs 6–9):
-
-| Count | 6 (Goblet) | 7 (Ring) | 8 (Hourglass) | 9 (Crown) |
-|-------|------------|----------|----------------|-----------|
-| 8–9   | 1.50×      | 2.00×    | 2.50×          | 10.00×    |
-| 10–11 | 2.00×      | 4.00×    | 5.00×          | 20.00×    |
-| 12–15 | 5.00×      | 10.00×   | 15.00×         | 30.00×    |
-| 16–30 | 12.00×     | 15.00×   | 20.00×         | 50.00×    |
-
-Scatter (10) and Multiplier (11–14) symbols are absent from the pay table — they never trigger a
-scatter-pays win directly.
-
-### Scatter Pays
-
-Wins count **all occurrences** of a symbol anywhere on the 6×5 screen. If a symbol's total count meets
-or exceeds `minMatch` (currently **8**), a win is awarded by pay-table lookup. Multiple symbols can win
-in the same spin; all wins are summed.
-
-### Reactor (Cascade)
-
-After every winning spin, winning symbols are removed and new symbols fill in; the grid is re-evaluated.
-This repeats until no new win occurs — the whole chain is a **Reactor sequence**, each level returned as
-a separate `SlotGameDto` node.
-
-### Reactor Modes
-
-| Mode | How new symbols are sourced |
-|------|-----------------------------|
-| `CASCADE` | Reel strips advance — the stop position for each exploded reel decrements by 1; survivors stay. |
-| `REGENERATE` | New symbols are drawn per cell using weighted probabilities. |
-| `REROLL` | Each cascade picks a fresh reel set index with new random stop positions, then overlays survivors. |
-
-### Multiplier Spheres
-
-Multiplier symbols (Zeus spheres, IDs 11–14) are injected by `P03_MultiplierSpawnProcessor` from
-weighted per-level tables. Their values combine via `multiplierAggregation` (**ADDITIVE** active) into a
-single accumulated multiplier that boosts the spin's raw win (`P07`). In free spins the accumulated
-multiplier is **persistent** — carried across spins via `SlotGameStickyData.accumulatedMultiplier`.
-
-### Free Spins & Retriggers
-
-Scatters (Zeus, ID 10) are injected by `P08_ScatterSpawnProcessor` from weighted count tables (separate
-base vs free tables, keyed by cascade level). They are absent from reel strips and the pay table, so the
-Reactor never explodes them — they persist to be counted. `P10_FreeSpinsProcessor` counts scatters on
-the final base screen: `>= minScatterCount` (4) triggers `initialSpins` (15). The whole session runs in
-one pass at recursion levels 1000+. A retrigger (`>= retriggerScatterCount` (3) during FS) adds
-`retriggerSpins` (5) — never resets, never ends the session early. The round pays
-`rawAccumulatedRoundWin × finalAccumulatedMultiplier`.
-
----
-
-## Spin Response Structure
-
-A spin with two cascade levels (abridged):
-
-```json
-[
-  {
-    "recursionLevel": 0,
-    "grid": [[2,1,3,2,1],[1,3,2,1,3], "..."],
-    "reelStopPositions": [4, 11, 7, 2, 15, 9],
-    "spinNum": 1,
-    "totalSpins": 3,
-    "winAmount": 2.50,
-    "accumulatedWinAmount": 2.50,
-    "cumulativeWinAmount": 7.80,
-    "payoutData": [
-      {
-        "type": "contacts",
-        "matchType": "SCATTERS",
-        "globalMultiplier": 2.0,
-        "winAmount": 2.50,
-        "contacts": [
-          {
-            "type": "contact",
-            "payoutSymbolId": 3,
-            "contactSize": 10,
-            "singularPayout": 1.00,
-            "multipliedPayout": 2.00,
-            "contact1DimPos": [0, 6, 12, 18, 24, 1, 7, 13, 19, 25]
-          }
-        ]
-      },
-      { "type": "explode_fall", "explodeReels": [0,1,2,3,4,5] }
-    ]
-  },
-  {
-    "recursionLevel": 1,
-    "spinNum": 2,
-    "totalSpins": 3,
-    "winAmount": 3.00,
-    "accumulatedWinAmount": 5.50,
-    "cumulativeWinAmount": 7.80,
-    "totalWinAfterMultipliers": 7.80
-  }
-]
-```
-
-**Key fields:**
-- `contact1DimPos` — winning positions as a flat index: `reelIndex * rowCount + rowIndex`
-- `singularPayout` / `multipliedPayout` — base payout vs. payout after sphere multipliers
-- `globalMultiplier` — the aggregated sphere multiplier in force at this level
-- `cumulativeWinAmount` on the base root = boosted grand total for the whole spin (drives RTP)
-- `totalWinAfterMultipliers` — raw accumulated win × accumulated multiplier, stamped on the last cascade
-  of the base game and of the free-spins round
-
-`SlotGameDto.linearize()` flattens the (possibly nested) tree into this linear list; the full
-non-linearized tree of the most recent spin is also written to `last_spin/original_spin.json`.
-
----
-
-## Configuration
-
-Game math lives in `src/main/resources/config/gatez-of-olympus-math-config.json`; run-harness knobs in
-`src/main/resources/config/simulator-config.json`. No code changes are needed to adjust reel strips, the
-pay table, cascade mode, stake limits, scatter/multiplier spawn tables, or free-spins parameters.
-
-| Field | Description |
-|-------|-------------|
-| `gridDim` | `[reels, rows]` — `[6, 5]` |
-| `avalancheMode` | `CASCADE`, `REGENERATE`, or `REROLL` |
-| `strategy` | `SCATTERS_PAYS` |
-| `minMatch` | Minimum symbol count to trigger a win (`8`) |
-| `multiplierAggregation` | How sphere multipliers combine — `ADDITIVE` active |
-| `payTableType` | `INTERVAL_BASED` |
-| `payTable` | Symbol ID → count threshold → multiplier |
-| `reelSets` / `reelSetIndexes` / `reelSetChances` | Reel strip definitions and per-level selection weights |
-| `multiplierSpawn` | Weighted sphere spawn tables per level |
-| `scatterSpawn` | `scatterSymbolId`, `scatterMinMatch`, and per-level `spawnCountChancesBase` / `spawnCountChancesFree` |
-| `freeSpins` | `minScatterCount`, `maxScatterCount`, `initialSpins`, `retriggerScatterCount`, `retriggerSpins` |
-| `bonuses` | Bonus registry (enables/disables Free Spins, Retriggers, Multipliers) |
-| `afterDecimalPrecision` | Decimal places for payout rounding (`2`) |
-
-Run-harness (`simulator-config.json`): `minSpins` / `maxSpins` (the sole spins cap — no hardcoded
-ceiling), `defaultParSheetSpins`, `defaultStake`, `threadCount` (`-1` = all cores), `payoutBucketEdges`,
-`stakeMultiplierStops`, `volatilityTiers`.
+The persistent free-spins multiplier is carried across free spins on `SlotGameStickyData`
+(`accumulatedMultiplier`); the full non-linearized tree of the most recent spin is written to
+`last_spin/original_spin.json` for inspection.
 
 ---
 
@@ -464,6 +292,9 @@ gatez_of_olympus/
 4. `P10_FreeSpinsProcessor` orchestrates the whole free-spins session in one pass and folds the round
    total into the base root.
 5. `SlotGameDto.linearize()` flattens the cascade tree into the linear list the frontend renders.
+
+---
+
 
 ---
 
