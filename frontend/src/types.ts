@@ -103,6 +103,12 @@ export interface SimulatorConfig {
   effectiveThreadCount: number
 }
 
+export interface UiConfigDto {
+  defaultTheme: string
+  defaultLanguage: string
+  availableLanguages: string[]
+}
+
 export interface PredefinedSequenceResponse {
   spinResults: SlotGameDto[]
   totalRNGCallsMade: number
@@ -179,6 +185,17 @@ export interface ParSheetLockedMultiplierRow {
   oneInX: number | null
 }
 
+export interface ParSheetScatterCountRow {
+  label: string
+  count: number
+  hits: number
+  hitRate: number
+  oneInX: number | null
+  atLeastHits: number
+  atLeastHitRate: number
+  atLeastOneInX: number | null
+}
+
 export interface ParSheetDto {
   gameName: string
   slotId: number
@@ -215,4 +232,5 @@ export interface ParSheetDto {
   cascadeLevelDistribution: ParSheetCascadeLevelRow[]
   bonusStats: ParSheetBonusRow[]
   lockedMultiplierDistribution: ParSheetLockedMultiplierRow[]
+  scatterCountDistribution: ParSheetScatterCountRow[]
 }

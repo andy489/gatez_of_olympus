@@ -7,7 +7,7 @@
 export const pl: Record<string, string> = {
   // ── Header / nav ──
   'header.title': 'Gatez of Olympus',
-  'header.subtitle': 'Dev Lab',
+  'header.subtitle': 'Slot Engine',
   'nav.spin': 'Obrót',
   'nav.stats': 'Symulacja',
   'nav.sequence': 'Sekwencja',
@@ -70,8 +70,8 @@ export const pl: Record<string, string> = {
   'sequence.ex.big.description': 'Cztery podstawowe kaskady narastają z mniejszymi sferami, a następnie na ostatniej kaskadzie wypada sfera 50×.',
   'sequence.ex.big.stats': 'Wygrana 85,50× · 4 kaskady · sfera 50× na ostatniej kaskadzie',
   'sequence.ex.fsNoRetrig.title': 'Darmowe spiny (bez retriggera)',
-  'sequence.ex.fsNoRetrig.description': 'Scattery Zeusa kumulują się przez kaskady podstawowe i uruchamiają 15 darmowych spinów, które przebiegają bez retriggera.',
-  'sequence.ex.fsNoRetrig.stats': 'Wygrana 713,80× · 15 darmowych spinów · bez retriggera',
+  'sequence.ex.fsNoRetrig.description': 'Obrót podstawowy kaskaduje raz z blokującymi się sferami 3× i 5×, a następnie 4 scattery Zeusa uruchamiają 15 darmowych spinów, które przebiegają bez retriggera.',
+  'sequence.ex.fsNoRetrig.stats': 'Wygrana 751,30× · 1 kaskada podstawowa · sfery 3× + 5× · 15 darmowych spinów · bez retriggera',
   'sequence.ex.fsRetrig.title': 'Darmowe spiny z retriggerami',
   'sequence.ex.fsRetrig.description': 'Bonus się uruchamia, a następnie retrigger w trakcie rundy dokłada kolejne spiny — łącznie 20 darmowych spinów.',
   'sequence.ex.fsRetrig.stats': 'Wygrana 1393,10× · 20 darmowych spinów · retriggerowane',

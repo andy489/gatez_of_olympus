@@ -145,7 +145,7 @@ body {
 .theme-toggle-btn {
   background: var(--surface2);
   border: 1px solid var(--border);
-  color: var(--muted);
+  color: var(--text);
   width: 34px;
   height: 34px;
   border-radius: var(--radius);
@@ -207,7 +207,7 @@ body {
 
 .lang-switch .lang-flag { font-size: 15px; line-height: 1; }
 .lang-switch .lang-code { font-size: 12px; }
-.lang-switch .lang-caret { font-size: 9px; color: var(--muted); }
+.lang-switch .lang-caret { display: block; color: var(--text); flex-shrink: 0; }
 
 .lang-menu {
   position: absolute;

@@ -1,0 +1,8 @@
+app:
+  ui:
+    default-theme: light
+    default-language: en
+    available-languages:
+      - en
+      - de
+      - pl

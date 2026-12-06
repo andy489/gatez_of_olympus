@@ -10,7 +10,7 @@
 export const en: Record<string, string> = {
   // ── Header / nav ──
   'header.title': 'Gatez of Olympus',
-  'header.subtitle': 'Dev Lab',
+  'header.subtitle': 'Slot Engine',
   'nav.spin': 'Spin',
   'nav.stats': 'Simulation',
   'nav.sequence': 'Sequence',
@@ -74,8 +74,8 @@ export const en: Record<string, string> = {
   'sequence.ex.big.description': 'Four base cascades build up with smaller spheres, then a 50× sphere lands on the final cascade.',
   'sequence.ex.big.stats': 'Win 85.50× · 4 cascades · 50× sphere on the last cascade',
   'sequence.ex.fsNoRetrig.title': 'Free spins (no retrigger)',
-  'sequence.ex.fsNoRetrig.description': 'Zeus scatters accumulate across base cascades and trigger 15 free spins that play out without a retrigger.',
-  'sequence.ex.fsNoRetrig.stats': 'Win 713.80× · 15 free spins · no retrigger',
+  'sequence.ex.fsNoRetrig.description': 'The base spin cascades once with 3× and 5× spheres locking in, then 4 Zeus scatters trigger 15 free spins that play out without a retrigger.',
+  'sequence.ex.fsNoRetrig.stats': 'Win 751.30× · 1 base cascade · 3× + 5× spheres · 15 free spins · no retrigger',
   'sequence.ex.fsRetrig.title': 'Free spins with retriggers',
   'sequence.ex.fsRetrig.description': 'The bonus triggers, then a retrigger during the session adds more spins — 20 free spins in total.',
   'sequence.ex.fsRetrig.stats': 'Win 1393.10× · 20 free spins · retriggered',

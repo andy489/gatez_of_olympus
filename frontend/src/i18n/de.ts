@@ -7,7 +7,7 @@
 export const de: Record<string, string> = {
   // ── Header / nav ──
   'header.title': 'Gatez of Olympus',
-  'header.subtitle': 'Dev-Labor',
+  'header.subtitle': 'Slot Engine',
   'nav.spin': 'Dreh',
   'nav.stats': 'Simulation',
   'nav.sequence': 'Sequenz',
@@ -70,8 +70,8 @@ export const de: Record<string, string> = {
   'sequence.ex.big.description': 'Vier Basis-Kaskaden bauen sich mit kleineren Sphären auf, dann landet eine 50×-Sphäre auf der letzten Kaskade.',
   'sequence.ex.big.stats': 'Gewinn 85,50× · 4 Kaskaden · 50×-Sphäre auf der letzten Kaskade',
   'sequence.ex.fsNoRetrig.title': 'Freispiele (ohne Retrigger)',
-  'sequence.ex.fsNoRetrig.description': 'Zeus-Scatter sammeln sich über mehrere Basis-Kaskaden und lösen 15 Freispiele aus, die ohne Retrigger ablaufen.',
-  'sequence.ex.fsNoRetrig.stats': 'Gewinn 713,80× · 15 Freispiele · kein Retrigger',
+  'sequence.ex.fsNoRetrig.description': 'Der Basis-Dreh kaskadiert einmal mit einrastenden 3×- und 5×-Sphären, dann lösen 4 Zeus-Scatter 15 Freispiele aus, die ohne Retrigger ablaufen.',
+  'sequence.ex.fsNoRetrig.stats': 'Gewinn 751,30× · 1 Basis-Kaskade · 3× + 5×-Sphären · 15 Freispiele · kein Retrigger',
   'sequence.ex.fsRetrig.title': 'Freispiele mit Retriggern',
   'sequence.ex.fsRetrig.description': 'Der Bonus wird ausgelöst, dann fügt ein Retrigger während der Runde weitere Spiele hinzu — insgesamt 20 Freispiele.',
   'sequence.ex.fsRetrig.stats': 'Gewinn 1393,10× · 20 Freispiele · retriggert',

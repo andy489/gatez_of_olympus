@@ -4,6 +4,7 @@ import type {
   SettingsDto,
   SimulatorConfig,
   SlotGameDto,
+  UiConfigDto,
 } from './types'
 
 const BASE = '/slot'
@@ -44,6 +45,10 @@ export function fetchSettings(): Promise<SettingsDto> {
 
 export function fetchSimConfig(): Promise<SimulatorConfig> {
   return req(`${BASE}/sim-config`)
+}
+
+export function fetchUiConfig(): Promise<UiConfigDto> {
+  return req(`${BASE}/ui-config`)
 }
 
 export function fetchSpin(stake: number): Promise<SlotGameDto[]> {
