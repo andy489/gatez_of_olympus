@@ -11,6 +11,7 @@ import type {
   ParSheetDto,
   PredefinedSequenceResponse,
   SlotContactsDto,
+  SlotContactDto,
   SlotMultiplierSpawnDto,
   SlotHeldMultiplierDto,
 } from './types'
@@ -209,6 +210,12 @@ function ParSectionTitle({ label, odds }: { label: string; odds: OddsType }) {
   )
 }
 
+/** Short explanatory sentence rendered under a section title, for tables whose counting method
+ *  is not obvious from the column headers alone. */
+function ParSectionNote({ text }: { text: string }) {
+  return <p className="par-section-note">{text}</p>
+}
+
 const PIE_COLORS = [
   '#f5c842', '#e8743b', '#d13b3b', '#c0417a', '#8e44ad',
   '#4a6fd9', '#2ab7c4', '#3a9d5d', '#b5892a', '#6b7a99',
@@ -236,11 +243,98 @@ const SEQUENCE_EXAMPLES: SequenceExample[] = [
     key: 'fsRetrig',
     sequence: '7,85,33,50,73,114,156,0,0,0,0,0,0,0,1,91,6,9,12,53,127,0,0,0,0,0,0,1,4,1,17,117,105,22,107,18,93,0,0,0,0,0,0,5,0,0,3,3,0,2,0,1,0,1,12,9,114,112,109,30,43,0,0,0,2,1,0,0,3,0,3,1,4,0,0,0,0,0,95,74,18,94,1,99,0,0,0,0,0,0,0,7,169,60,63,87,92,132,0,0,0,0,0,0,0,10,19,18,48,62,1,66,0,0,1,0,1,0,0,11,59,50,40,174,117,47,0,0,0,1,0,1,0,4,14,56,141,50,51,72,0,0,0,0,1,0,0,0,1,1,0,0,0,9,28,179,84,115,33,69,0,0,0,0,0,0,0,13,96,70,102,102,7,188,0,0,0,0,0,0,0,4,33,145,20,30,17,19,0,0,0,0,0,0,0,3,7,8,47,101,53,51,0,0,0,0,0,0,0,7,123,11,72,16,132,172,0,0,0,0,0,0,0,3,130,27,21,101,87,22,0,0,0,0,0,0,0,7,78,77,35,31,143,76,0,0,1,3,0,1,0,0,0,1,3,4,10,6,35,158,42,60,85,0,0,0,0,0,0,0,4,34,69,136,149,87,80,0,0,0,0,0,0,0,18,134,80,24,181,171,132,1,0,0,1,0,0,0,0,0,0,14,155,30,56,103,6,116,0,0,0,0,0,0,2,5,2,3,0,19,179,103,27,55,32,28,0,0,2,0,0,1,0,0,1,0,1,0,4,2,0,0,0,0,2,0,1,0,0,9,90,152,38,129,122,7,0,0,0,0,0,0,0,8,15,56,13,64,27,6,0,0,0,0,0,0,1,4,1,4,30,47,135,13,39,94,0,0,2,0,0,3,0,0,0,0,9,12,139,23,31,52,43,0,0,0,0,1,3,0,1,0,0,0,96,90,61,163,157,43,0,0,0,0,0,0,0,4,68,162,46,130,46,86,0,0,0,0,0,0,0,6,61,125,12,75,15,46,0,0,0,0,0,0,0,2,88,154,82,61,30,64,0,0,0,0,0,0,0,10,84,131,123,103,123,91,0,0,1,0,0,3,0,0,0,0,0,95,50,13,116,104,52,0,0,0,0,0,0,0,2,42,30,101,28,38,110,0,0,0,0,0,0,0,1,52,77,33,31,109,103,0,1,4,0,1,0,0,0,0,0,8,5,146,75,111,28,9,0,0,0,0,0,0,0',
   },
+  {
+    key: 'scatterStack',
+    sequence: '14,58,79,57,79,13,176,0,0,0,0,0,0,2,0,4,3,0,14,57,30,37,82,0,16,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0',
+  },
 ]
 
 function fmtPct(v: number, dp = 2): string {
   return (v * 100).toFixed(dp) + '%'
 }
+
+/** "1 in X spins" display: X rounded to a whole number. Null → em dash. */
+function fmtOneInX(v: number | null | undefined): string {
+  return v != null ? '1 / ' + Math.round(v).toLocaleString() : '—'
+}
+
+/**
+ * Group a stake string's integer part with thousands separators for DISPLAY, preserving the decimal
+ * part (and a trailing "." mid-typing) exactly as entered — e.g. "1000.5" → "1,000.5", "100." → "100.".
+ * Mirrors how the spins input shows grouped digits, but keeps the fractional part intact. Empty → "".
+ */
+function groupStakeDisplay(raw: string): string {
+  if (raw === '') return ''
+  const [intPart, ...rest] = raw.split('.')
+  const grouped = intPart === '' ? '' : Number(intPart).toLocaleString('en-US')
+  // Re-join at most one decimal point; keep whatever digits/empty the user has typed after it.
+  return rest.length > 0 ? `${grouped || '0'}.${rest.join('')}` : grouped
+}
+
+/** Strip grouping/invalid chars from a typed stake, keeping digits and a single decimal point. */
+function normalizeStakeInput(input: string): string {
+  const cleaned = input.replace(/[^\d.]/g, '')
+  const firstDot = cleaned.indexOf('.')
+  if (firstDot === -1) return cleaned
+  // Keep the first dot; drop any further dots.
+  return cleaned.slice(0, firstDot + 1) + cleaned.slice(firstDot + 1).replace(/\./g, '')
+}
+
+/**
+ * The fixed allowed stake ladder (mirrors the backend AllowedBetSizeValidator.ALLOWED — a regulator-
+ * defined list). ArrowUp/ArrowDown on the stake input step between these values rather than by a flat
+ * increment, so the stake is always a valid bet size.
+ */
+const ALLOWED_STAKES = [
+  0.20, 0.40, 0.60, 0.80, 1.00,
+  2.00, 3.00, 4.00, 5.00, 6.00, 7.00, 8.00, 9.00, 10.00,
+  12.00, 14.00, 16.00, 18.00, 20.00,
+  30.00, 40.00, 50.00, 60.00, 70.00, 80.00, 90.00, 100.00,
+  120.00, 140.00, 160.00, 180.00, 200.00,
+]
+
+/**
+ * Next allowed stake in the given direction (+1 = up, -1 = down) relative to the current string value.
+ * Snaps an off-ladder or empty value to the nearest sensible rung, then returns a 2dp string. Clamps at
+ * the ends of the ladder.
+ */
+function stepStake(current: string, direction: 1 | -1): string {
+  const value = parseFloat(current)
+  const ladder = ALLOWED_STAKES
+  if (!Number.isFinite(value)) {
+    return (direction > 0 ? ladder[0] : ladder[ladder.length - 1]).toFixed(2)
+  }
+  if (direction > 0) {
+    const next = ladder.find(s => s > value + 1e-9)
+    return (next ?? ladder[ladder.length - 1]).toFixed(2)
+  }
+  const prev = [...ladder].reverse().find(s => s < value - 1e-9)
+  return (prev ?? ladder[0]).toFixed(2)
+}
+
+/**
+ * Shared stake field: shows the stake grouped with thousands separators (like the spins input) and
+ * steps through the allowed-stake ladder on ArrowUp/ArrowDown. Stores a plain parseable numeric string.
+ */
+function StakeInput({ stake, setStake, label }: { stake: string; setStake: (s: string) => void; label: string }) {
+  return (
+    <label>
+      {label}
+      <input
+        type="text"
+        inputMode="decimal"
+        value={groupStakeDisplay(stake)}
+        onChange={e => setStake(normalizeStakeInput(e.target.value))}
+        onKeyDown={e => {
+          if (e.key === 'ArrowUp') { e.preventDefault(); setStake(stepStake(stake, 1)) }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); setStake(stepStake(stake, -1)) }
+        }}
+      />
+    </label>
+  )
+}
+
+
 
 /**
  * Origin for API curl examples. In dev the Vite server (:5173) proxies /slot to Spring on :8080, so a
@@ -551,7 +645,7 @@ function ParSheet({ data }: { data: ParSheetDto }) {
                 <td className="par-td-bonus">{b.bonusName} <span className="par-bonus-id">#{b.bonusId}</span></td>
                 <td className="par-td-payout">{b.hits.toLocaleString()}</td>
                 <td className="par-td-payout">{fmtPct(b.hitRate, 5)}</td>
-                <td className="par-td-payout">{b.oneInX != null ? '1 / ' + b.oneInX.toLocaleString() : '—'}</td>
+                <td className="par-td-payout">{fmtOneInX(b.oneInX)}</td>
                 <td className="par-td-payout">{fmtPct(b.rtpContribution, 4)}</td>
                 <td className="par-td-payout">{b.averageStakeMultiplier != null ? b.averageStakeMultiplier + '×' : '—'}</td>
                 <td className="par-td-payout">{b.medianStakeMultiplier != null ? b.medianStakeMultiplier + '×' : '—'}</td>
@@ -599,6 +693,7 @@ function ParSheet({ data }: { data: ParSheetDto }) {
         {data.lockedMultiplierDistribution.length > 0 && (
           <>
             <ParSectionTitle label={t('par.lockedPerSpin')} odds="linked" />
+            <ParSectionNote text={t('par.lockedPerSpin.note')} />
             <table className="par-table">
               <thead>
                 <tr><th className="par-th">{t('par.lockedMultipliers')}</th><th className="par-th">{t('par.hits')}</th><th className="par-th">{t('par.hitRateCol')}</th><th className="par-th">{t('par.oneInX')}</th></tr>
@@ -609,7 +704,7 @@ function ParSheet({ data }: { data: ParSheetDto }) {
                     <td className="par-td-label">{r.label}</td>
                     <td className="par-td-payout">{r.hits.toLocaleString()}</td>
                     <td className="par-td-payout">{fmtPct(r.hitRate, 5)}</td>
-                    <td className="par-td-payout">{r.oneInX != null ? '1 / ' + r.oneInX.toLocaleString() : '—'}</td>
+                    <td className="par-td-payout">{fmtOneInX(r.oneInX)}</td>
                   </tr>
                 ))}
                 <tr className="par-total-row">
@@ -641,10 +736,10 @@ function ParSheet({ data }: { data: ParSheetDto }) {
                     <td className="par-td-label">{r.label}{r.count >= 4 ? <span className="par-trigger-tag">FS</span> : null}</td>
                     <td className="par-td-payout">{r.hits.toLocaleString()}</td>
                     <td className="par-td-payout">{fmtPct(r.hitRate, 6)}</td>
-                    <td className="par-td-payout">{r.oneInX != null ? '1 / ' + r.oneInX.toLocaleString() : '—'}</td>
+                    <td className="par-td-payout">{fmtOneInX(r.oneInX)}</td>
                     <td className="par-td-payout">{r.atLeastHits.toLocaleString()}</td>
                     <td className="par-td-payout">{fmtPct(r.atLeastHitRate, 6)}</td>
-                    <td className="par-td-payout">{r.atLeastOneInX != null ? '1 / ' + r.atLeastOneInX.toLocaleString() : '—'}</td>
+                    <td className="par-td-payout">{fmtOneInX(r.atLeastOneInX)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -654,6 +749,7 @@ function ParSheet({ data }: { data: ParSheetDto }) {
 
         {/* Per-symbol hit rates */}
         <ParSectionTitle label={t('par.tileCombos')} odds="jurisdictional" />
+        <ParSectionNote text={t('par.tileCombos.note')} />
         {(() => {
           // Log-scaled RTP bars: contributions span orders of magnitude, so a linear bar hides the
           // small ones. Map [min..max] positive RTP onto [8%..100%] via log10 (floor keeps tiny bars
@@ -716,6 +812,7 @@ function ParSheet({ data }: { data: ParSheetDto }) {
 
         {/* Per-multiplier hit rates */}
         <ParSectionTitle label={t('par.multHitRates')} odds="linked" />
+        <ParSectionNote text={t('par.multHitRates.note')} />
         <table className="par-table">
           <thead>
             <tr><th className="par-th">{t('par.sphere')}</th><th className="par-th">{t('par.multiplier')}</th><th className="par-th">{t('par.hits')}</th><th className="par-th">{t('par.hitRateCol')}</th><th className="par-th">{t('par.oneInX')}</th></tr>
@@ -736,13 +833,64 @@ function ParSheet({ data }: { data: ParSheetDto }) {
                   <td className="par-td-payout">×{r.value}</td>
                   <td className="par-td-payout">{r.hits.toLocaleString()}</td>
                   <td className="par-td-payout">{fmtPct(r.hitRate, 5)}</td>
-                  <td className="par-td-payout">{r.oneInX != null ? '1 / ' + r.oneInX.toLocaleString() : '—'}</td>
+                  <td className="par-td-payout">{fmtOneInX(r.oneInX)}</td>
                 </tr>
                 )
               })
             })()}
           </tbody>
         </table>
+
+        {/* Winning combination × single-sphere multiplier hit rates */}
+        <ParSectionTitle label={t('par.comboMultHitRates')} odds="linked" />
+        <ParSectionNote text={t('par.comboMultHitRates.note')} />
+        {data.symbolMultiplierHitRates.length === 0 ? (
+          <table className="par-table">
+            <tbody><tr><td className="par-td-label" colSpan={5}>{t('par.noMultiplier')}</td></tr></tbody>
+          </table>
+        ) : (() => {
+          // Two side-by-side sub-tables, interleaved: reading left→right then down follows the
+          // natural row order (row 0 → left, row 1 → right, row 2 → left, …). Zebra-striping is
+          // driven by each combo's GLOBAL batch index (computed over the full list, not per column)
+          // so the same combination stripes identically in both columns and the rows stay aligned.
+          const rows = data.symbolMultiplierHitRates
+          const comboKeyOf = (r: typeof rows[number]) => `${r.symbolId}-${r.matchSize}`
+          const batchOf = new Map<string, number>()
+          let batch = -1
+          let prevKey: string | null = null
+          const stripe = rows.map(r => {
+            const key = comboKeyOf(r)
+            if (key !== prevKey) { batch++; prevKey = key; batchOf.set(key, batch) }
+            return batchOf.get(key)! % 2 === 1
+          })
+          const left: Array<{ r: typeof rows[number]; i: number }> = []
+          const right: Array<{ r: typeof rows[number]; i: number }> = []
+          rows.forEach((r, i) => (i % 2 === 0 ? left : right).push({ r, i }))
+          const renderColumn = (colRows: Array<{ r: typeof rows[number]; i: number }>) => (
+            <table className="par-table par-table--half">
+              <thead>
+                <tr><th className="par-th">{t('par.tile')}</th><th className="par-th">{t('par.matchInterval')}</th><th className="par-th">{t('par.multShort')}</th><th className="par-th">{t('par.hitRateCol')}</th><th className="par-th">{t('par.oneInX')}</th></tr>
+              </thead>
+              <tbody>
+                {colRows.map(({ r, i }) => (
+                  <tr key={i} className={stripe[i] ? 'par-tile-batch-alt' : undefined}>
+                    <td className="par-td-sym">{r.symbolName} <span className="par-sym-id">#{r.symbolId}</span></td>
+                    <td className="par-td-payout">{r.matchInterval}</td>
+                    <td className="par-td-payout">×{r.multiplierValue}</td>
+                    <td className="par-td-payout">{fmtPct(r.hitRate, 5)}</td>
+                    <td className="par-td-payout">{fmtOneInX(r.oneInX)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )
+          return (
+            <div className="par-table-twocol">
+              {renderColumn(left)}
+              {right.length > 0 && renderColumn(right)}
+            </div>
+          )
+        })()}
 
         {/* Cascade level distribution */}
         <ParSectionTitle label={t('par.cascadeLevelDist')} odds="linked" />
@@ -773,12 +921,12 @@ function ParSheet({ data }: { data: ParSheetDto }) {
 }
 
 
-function SymbolId({ id, win, multiplierValue, held }: { id: number; win?: boolean; multiplierValue?: number; held?: boolean }) {
+function SymbolId({ id, win, multiplierValue, held, locked }: { id: number; win?: boolean; multiplierValue?: number; held?: boolean; locked?: boolean }) {
   const { t } = useTranslation()
   const isMultiplier = id >= 11 && id <= 14
   const name = t(`symbols.${id}`)
   return (
-    <span className={`sym sym-id-${id}${win ? ' sym-win' : ''}${isMultiplier ? ' sym-multiplier' : ''}${held ? ' sym-held' : ''}`} title={name || String(id)}>
+    <span className={`sym sym-id-${id}${win ? ' sym-win' : ''}${isMultiplier ? ' sym-multiplier' : ''}${held ? ' sym-held' : ''}${locked ? ' sym-locked' : ''}`} title={name || String(id)}>
       {isMultiplier ? (
         <>
           <span className="sym-mul-id">{id}</span>
@@ -792,7 +940,7 @@ function SymbolId({ id, win, multiplierValue, held }: { id: number; win?: boolea
   )
 }
 
-function Grid({ grid, winCells, multiplierCells, heldMultiplierCells }: { grid: number[][]; winCells?: Set<string>; multiplierCells?: Map<string, number>; heldMultiplierCells?: Map<string, number> }) {
+function Grid({ grid, winCells, multiplierCells, heldMultiplierCells, lockedCells }: { grid: number[][]; winCells?: Set<string>; multiplierCells?: Map<string, number>; heldMultiplierCells?: Map<string, number>; lockedCells?: Set<string> }) {
   const { t } = useTranslation()
   const reels = grid.length
   const rows = grid[0]?.length ?? 0
@@ -803,14 +951,46 @@ function Grid({ grid, winCells, multiplierCells, heldMultiplierCells }: { grid: 
           Array.from({ length: reels }, (_, reel) => {
             const key = `${reel}-${row}`
             const isHeld = heldMultiplierCells?.has(key)
+            const isLocked = lockedCells?.has(key)
             const value = multiplierCells?.get(key) ?? heldMultiplierCells?.get(key)
             return (
-              <SymbolId key={key} id={grid[reel][row]} win={winCells?.has(key)} multiplierValue={value} held={isHeld} />
+              <SymbolId key={key} id={grid[reel][row]} win={winCells?.has(key)} multiplierValue={value} held={isHeld} locked={isLocked} />
             )
           })
         )}
       </div>
       <div className="grid-legend">{t('grid.dims', { reels, rows })}</div>
+    </div>
+  )
+}
+
+/**
+ * Winning-combination panel shown beside the grid in structured view. Lists each paying contact on
+ * this screen — the symbol, how many landed, and the win it paid — so wins are explicit even when the
+ * pulsing cell glow is easy to miss. Reads the same `contacts` the glow is derived from. Empty when
+ * the screen has no win (a non-winning cascade or settled final screen).
+ */
+function WinCombos({ combos }: { combos: SlotContactDto[] }) {
+  const { t } = useTranslation()
+  return (
+    <div className="win-combos">
+      <div className="win-combos-title">{t('cascade.winCombos')}</div>
+      {combos.length === 0 ? (
+        <div className="win-combos-empty">{t('cascade.winCombos.none')}</div>
+      ) : (
+        <ul className="win-combos-list">
+          {combos.map((c, i) => {
+            const payout = c.multipliedPayout ?? c.singularPayout ?? c.winAmount ?? 0
+            return (
+              <li key={i} className="win-combo">
+                <SymbolId id={c.payoutSymbolId} />
+                <span className="win-combo-count">× {c.contactSize}</span>
+                <span className="win-combo-pay"><strong>{payout.toFixed(2)}</strong></span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </div>
   )
 }
@@ -823,10 +1003,17 @@ function Grid({ grid, winCells, multiplierCells, heldMultiplierCells }: { grid: 
  */
 const FREE_SPINS_RECURSION_BASE = 1000
 
-function cascadeBadgeLabel(recursionLevel: number, t: TFunction): string {
+function cascadeBadgeLabel(node: SlotGameDto, t: TFunction): string {
+  const recursionLevel = node.recursionLevel
   if (recursionLevel >= FREE_SPINS_RECURSION_BASE) {
     const fsDepth = recursionLevel - FREE_SPINS_RECURSION_BASE
-    return fsDepth === 0 ? t('cascade.freeSpin') : t('cascade.freeSpinCascade', { n: fsDepth })
+    if (fsDepth === 0) {
+      // Free-spin main screen: show its ordinal within the session (e.g. "Free Spin 3/15").
+      return node.freeSpinNum != null && node.freeSpinsTotal != null
+        ? t('cascade.freeSpinN', { n: node.freeSpinNum, total: node.freeSpinsTotal })
+        : t('cascade.freeSpin')
+    }
+    return t('cascade.freeSpinCascade', { n: fsDepth })
   }
   return recursionLevel === 0 ? t('cascade.baseSpin') : t('cascade.cascadeN', { n: recursionLevel })
 }
@@ -838,9 +1025,11 @@ function CascadeCard({ node, index, isLast, sequenceTotal }: { node: SlotGameDto
   const [payoutOpen, setPayoutOpen] = useState(false)
 
   const winCells = new Set<string>()
+  const winCombos: SlotContactDto[] = []
   for (const entry of node.payoutData ?? []) {
     if (entry.type !== 'contacts') continue
     for (const contact of (entry as SlotContactsDto).contacts ?? []) {
+      winCombos.push(contact)
       contact.contact2DimPos?.forEach((rows, reel) =>
         rows?.forEach(row => winCells.add(`${reel}-${row}`))
       )
@@ -854,20 +1043,54 @@ function CascadeCard({ node, index, isLast, sequenceTotal }: { node: SlotGameDto
     spawn.reels?.forEach((reel, i) => multiplierCells.set(`${reel}-${spawn.positions[i]}`, spawn.values[i]))
   }
 
+  // Locked (held) tiles carried from the previous cascade. In REROLL mode the engine keeps every
+  // surviving (non-winning) symbol in the node's slotGameStickyData and only re-draws the exploded
+  // cells — so each sticky cell is a tile that was LOCKED into place from a prior cascade, not freshly
+  // drawn on this screen. We mark all of them. Spheres additionally carry their held ×N value so the
+  // grid can show the "held" multiplier tag (the engine only sometimes emits an explicit
+  // `held_multipliers` payout entry, so sticky data is the reliable source).
+  const lockedCells = new Set<string>()
   const heldMultiplierCells = new Map<string, number>()
+  const sticky = node.slotGameStickyData
+  if (sticky?.stickyReels && sticky.stickyPos && sticky.stickyTileIds) {
+    sticky.stickyReels.forEach((reel, i) => {
+      const key = `${reel}-${sticky.stickyPos![i]}`
+      if (multiplierCells.has(key)) return            // freshly spawned here → not a carried-over lock
+      lockedCells.add(key)
+      const tileId = sticky.stickyTileIds![i]
+      if (tileId != null && tileId >= 11 && tileId <= 14) {   // a held sphere → keep its value for the tag
+        heldMultiplierCells.set(key, sticky.stickyMultiplierValues?.[i] ?? 0)
+      }
+    })
+  }
   for (const entry of node.payoutData ?? []) {
     if (entry.type !== 'held_multipliers') continue
     const held = entry as SlotHeldMultiplierDto
-    held.reels?.forEach((reel, i) => heldMultiplierCells.set(`${reel}-${held.positions[i]}`, held.values[i]))
+    held.reels?.forEach((reel, i) => {
+      const key = `${reel}-${held.positions[i]}`
+      if (multiplierCells.has(key)) return
+      lockedCells.add(key)
+      heldMultiplierCells.set(key, held.values[i])
+    })
   }
 
   return (
     <div className={`card cascade-card ${open ? 'open' : ''}`}>
       <button className="card-header" onClick={() => setOpen(o => !o)}>
-        <span className="badge">{cascadeBadgeLabel(node.recursionLevel, t)}</span>
+        <span className="badge">{cascadeBadgeLabel(node, t)}</span>
         <span className="spin-num">{t('cascade.spin', { n: node.spinNum, total: node.totalSpins })}</span>
         <span className="win-label">{t('cascade.win')} <strong>{node.winAmount.toFixed(2)}</strong></span>
         <span className="win-label">{t('cascade.accumulated')} <strong>{node.accumulatedWinAmount.toFixed(2)}</strong></span>
+        {(() => {
+          const isFs = node.recursionLevel >= FREE_SPINS_RECURSION_BASE
+          // Accumulated multiplier: 0 (or absent) means "no boost", shown as the default ×1.
+          const mult = node.slotGameStickyData?.accumulatedMultiplier ?? 0
+          const display = mult > 0 ? mult : 1
+          return <span className={`win-label mult ${isFs ? 'mult-fs' : 'mult-base'}`}>{t('cascade.accumulatedMult')} <strong>×{display}</strong></span>
+        })()}
+        {node.totalWinAfterMultipliers != null && (
+          <span className="win-label total mult-after">{t('cascade.afterMult')} <strong>{node.totalWinAfterMultipliers.toFixed(2)}</strong></span>
+        )}
         {isLast && index !== 0 && sequenceTotal != null && (
           <span className="win-label total">{t('cascade.cumulative')} <strong>{sequenceTotal.toFixed(2)}</strong></span>
         )}
@@ -887,7 +1110,10 @@ function CascadeCard({ node, index, isLast, sequenceTotal }: { node: SlotGameDto
             <JsonView data={node} raw />
           ) : (
             <>
-              <Grid grid={node.grid} winCells={winCells} multiplierCells={multiplierCells} heldMultiplierCells={heldMultiplierCells} />
+              <div className="grid-and-wins">
+                <Grid grid={node.grid} winCells={winCells} multiplierCells={multiplierCells} heldMultiplierCells={heldMultiplierCells} lockedCells={lockedCells} />
+                <WinCombos combos={winCombos} />
+              </div>
 
               <div className="meta-row">
                 <span><strong>{t('cascade.reelSetIndex')}</strong> {node.reelsSetIndex ?? '—'}</span>
@@ -946,11 +1172,7 @@ function SpinTab({ active }: { active: boolean }) {
   return (
     <div>
       <div className="controls">
-        <label>
-          {t('common.stake')}
-          <input type="number" value={stake} step="0.20" min="0.20" max="100"
-            onChange={e => setStake(e.target.value)} />
-        </label>
+        <StakeInput stake={stake} setStake={setStake} label={t('common.stake')} />
         <button className="btn-primary" onClick={spin} disabled={loading}>
           {loading ? t('spin.buttonLoading') : t('spin.button')}
         </button>
@@ -996,6 +1218,7 @@ function StatsTab({ active }: { active: boolean }) {
   const [stake, setStake] = useState('1.00')
   const [parSheet, setParSheet] = useState<ParSheetDto | null>(null)
   const [loading, setLoading] = useState(false)
+  const [startedAt, setStartedAt] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -1013,6 +1236,9 @@ function StatsTab({ active }: { active: boolean }) {
       return
     }
     setLoading(true); setError(null); setParSheet(null)
+    // Stamp the moment the run was launched; shown while it's in flight and cleared once the
+    // par sheet comes back (or the run errors), so it only marks the current pending simulation.
+    setStartedAt(new Date().toLocaleTimeString())
     try {
       const data = await fetchParSheet(n, parseFloat(stake))
       setParSheet(data)
@@ -1020,6 +1246,7 @@ function StatsTab({ active }: { active: boolean }) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
       setLoading(false)
+      setStartedAt(null)
     }
   }
 
@@ -1033,11 +1260,7 @@ function StatsTab({ active }: { active: boolean }) {
           <input type="text" inputMode="numeric" value={spins ? Number(spins).toLocaleString() : ''}
             onChange={e => setSpins(e.target.value.replace(/\D/g, ''))} />
         </label>
-        <label>
-          {t('common.stake')}
-          <input type="number" value={stake} step="0.20" min="0.20" max="100"
-            onChange={e => setStake(e.target.value)} />
-        </label>
+        <StakeInput stake={stake} setStake={setStake} label={t('common.stake')} />
         <button className="btn-primary" onClick={run} disabled={loading}>
           {loading ? t('stats.buttonLoading') : t('stats.button')}
         </button>
@@ -1068,6 +1291,10 @@ function StatsTab({ active }: { active: boolean }) {
         <span className="sim-hint-note">{t('stats.runTimeNote', { threads: simConfig?.effectiveThreadCount ?? '?' })}</span>
         <CurlHint url={`${apiOrigin()}/slot/par-sheet?spins=${spins || '1000000'}&stake=${stake || '1.00'}`} />
       </div>
+
+      {loading && startedAt && (
+        <div className="sim-started">{t('stats.startedAt', { time: startedAt })}</div>
+      )}
 
       {error && <div className="error">{error}</div>}
 
@@ -1102,11 +1329,7 @@ function SequenceTab({ active }: { active: boolean }) {
   return (
     <div>
       <div className="controls">
-        <label>
-          {t('common.stake')}
-          <input type="number" value={stake} step="0.20" min="0.20" max="100"
-            onChange={e => setStake(e.target.value)} />
-        </label>
+        <StakeInput stake={stake} setStake={setStake} label={t('common.stake')} />
         <label>
           {t('sequence.label')} <small>{t('sequence.labelHint')}</small>
           <input type="text" value={sequence} placeholder="3,7,2,5,1,4,8,0,6,9"
@@ -1321,11 +1544,17 @@ function HelpTab() {
           </div>
           <div className="help-item">
             <span className="help-swatches">
-              <span className="sym sym-multiplier sym-id-13 sym-held" title={t('symbols.13')}>
+              <span className="sym sym-multiplier sym-id-13 sym-held sym-locked" title={t('symbols.13')}>
                 <span className="sym-mul-id">13</span><span className="sym-mul-val">×20</span><span className="sym-mul-held">held</span>
               </span>
             </span>
             <span className="help-desc">{t('help.decor.held')}</span>
+          </div>
+          <div className="help-item">
+            <span className="help-swatches">
+              <span className="sym sym-id-8 sym-locked" title={t('symbols.8')}>8</span>
+            </span>
+            <span className="help-desc">{t('help.decor.locked')}</span>
           </div>
         </div>
       </section>

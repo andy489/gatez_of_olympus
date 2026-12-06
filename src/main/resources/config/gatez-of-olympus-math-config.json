@@ -117,20 +117,32 @@
       "scatterSymbolId": 10,
       "scatterMinMatch": 4,
       "spawnCountChancesBase": {
-        "0": [0.963377, 0.025, 0.007, 0.0025, 0.0014861, 0.0004246, 0.0002123]
+        "0": [0.96391, 0.02375, 0.00665, 0.00332, 0.00190, 0.00028, 0.00019],
+        "1": [0.95724, 0.02813, 0.00788, 0.00393, 0.00225, 0.00034, 0.00023],
+        "2": [0.94775, 0.03437, 0.00962, 0.00482, 0.00275, 0.00041, 0.00028],
+        "3": [0.93636, 0.04188, 0.01172, 0.00586, 0.00335, 0.00050, 0.00033],
+        "4": [0.92304, 0.05063, 0.01417, 0.00709, 0.00405, 0.00061, 0.00041],
+        "5": [0.90785, 0.06063, 0.01698, 0.00848, 0.00485, 0.00073, 0.00048]
       },
       "spawnCountChancesFree": {
-        "1000": [0.93875, 0.04, 0.015, 0.005, 0.000875, 0.00025, 0.000125]
+        "1000": [0.93875, 0.03999, 0.01500, 0.00500, 0.00088, 0.00025, 0.00013],
+        "1001": [0.92801, 0.04701, 0.01763, 0.00588, 0.00103, 0.00029, 0.00015],
+        "1002": [0.91400, 0.05615, 0.02106, 0.00702, 0.00124, 0.00035, 0.00018],
+        "1003": [0.89700, 0.06725, 0.02522, 0.00841, 0.00148, 0.00042, 0.00022],
+        "1004": [0.87700, 0.08031, 0.03012, 0.01004, 0.00177, 0.00050, 0.00026],
+        "1005": [0.85399, 0.09533, 0.03575, 0.01192, 0.00210, 0.00060, 0.00031]
       }
     }
   },
   "parSheetEvents": {
+    "_comment": "groupStart/groupEnd = the lowest and highest par-sheet event id this group can stamp (see ParSheetEventIds for the id layout). They are documentation only: the engine dispatches on 'source' and derives ids in code; non-overlap of the ranges is enforced by ParSheetEventIdsTest, not by these numbers. Example: SYMBOL_CONTACT_MULTIPLIER spans 10000000..11016250 = SYMBOL_MULT_BASE(10000000) + maxSymbolId(10)*100000 + maxIntervalKey(16)*1000 + maxValue(250).",
     "groups": [
       {"groupStart": 1, "groupEnd": 1, "title": "Multipliers Bonus", "oddsType": "JURISDICTIONAL", "source": "SPHERE_BONUS"},
       {"groupStart": 2, "groupEnd": 2, "title": "Free Spins Bonus", "oddsType": "JURISDICTIONAL", "source": "FREE_SPINS"},
       {"groupStart": 3, "groupEnd": 3, "title": "Retriggers Bonus", "oddsType": "JURISDICTIONAL", "source": "RETRIGGERS"},
       {"groupStart": 100, "groupEnd": 299, "title": "Tile Combination Hit Rates", "oddsType": "LINKED", "source": "SYMBOL_CONTACT"},
       {"groupStart": 300, "groupEnd": 399, "title": "Multipliers Hit Rates", "oddsType": "LINKED", "source": "MULTIPLIER_SPAWN"},
+      {"groupStart": 10000000, "groupEnd": 11016250, "title": "Winning Combination Multiplier Hit Rates", "oddsType": "LINKED", "source": "SYMBOL_CONTACT_MULTIPLIER"},
       {"groupStart": 400, "groupEnd": 405, "title": "Cascade Level Distribution", "oddsType": "LINKED", "source": "CASCADE_LEVEL"}
     ]
   },

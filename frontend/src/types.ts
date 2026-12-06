@@ -2,13 +2,29 @@ export interface SlotGameDto {
   recursionLevel: number
   spinNum: number
   totalSpins: number
+  freeSpinNum?: number | null
+  freeSpinsTotal?: number | null
+  freeSpinsRemaining?: number | null
   grid: number[][]
   reelStopPositions: number[]
   reelsSetIndex: number
   winAmount: number
   accumulatedWinAmount: number
   cumulativeWinAmount: number
+  /** Raw accumulated win × phase multiplier; present only on the base game's last cascade and the last
+   *  cascade of the last free spin (absent elsewhere). */
+  totalWinAfterMultipliers?: number
+  slotGameStickyData?: SlotGameStickyData | null
   payoutData: PayoutEntry[]
+}
+
+export interface SlotGameStickyData {
+  stickyReels?: number[]
+  stickyPos?: number[]
+  stickyTileIds?: number[]
+  stickyMultiplierValues?: number[]
+  /** Persistent additive multiplier that accumulates across the free-spins round (0 in base game). */
+  accumulatedMultiplier?: number | null
 }
 
 export interface PayoutEntry {
@@ -158,6 +174,17 @@ export interface ParSheetMultiplierRow {
   oneInX: number | null
 }
 
+export interface ParSheetSymbolMultiplierRow {
+  symbolId: number
+  symbolName: string
+  matchSize: number
+  matchInterval: string
+  multiplierValue: number
+  hits: number
+  hitRate: number
+  oneInX: number | null
+}
+
 export interface ParSheetCascadeLevelRow {
   level: number
   label: string
@@ -229,6 +256,7 @@ export interface ParSheetDto {
   payoutDistribution: ParSheetPayoutBucket[]
   symbolHitRates: ParSheetSymbolRow[]
   multiplierHitRates: ParSheetMultiplierRow[]
+  symbolMultiplierHitRates: ParSheetSymbolMultiplierRow[]
   cascadeLevelDistribution: ParSheetCascadeLevelRow[]
   bonusStats: ParSheetBonusRow[]
   lockedMultiplierDistribution: ParSheetLockedMultiplierRow[]
