@@ -17,17 +17,17 @@ them in turn over a mutable `SlotGameDto`. The order encodes the game flow:
 | `P01_StickyApplier` | Overlay surviving / sticky tiles from the previous cascade |
 | `P02_PopulateScreen` | Fill the 6×5 grid from a reel strip (or weighted RNG) |
 | `P03_MultiplierSpawn` | Inject multiplier spheres from weighted per-level tables |
-| `P08_ScatterSpawn` | Inject Zeus scatters from weighted per-level tables |
-| `P04_ScatterPayoutStrategy` | Detect scatter-pays wins (always on) |
-| `P05_AvalancheReactor` | Build explode/fall data and **recurse** the next cascade |
-| `P09_ScatterPayout` | Scatter-specific payout |
-| `P06_SlotSumPayouts` | Sum win amounts at each level |
-| `P07_PropertiesAdjustments` | Apply the combined multiplier boost; stamp win fields on the tree |
+| `P04_ScatterSpawn` | Inject Zeus scatters from weighted per-level tables |
+| `P05_ScatterPayoutStrategy` | Detect scatter-pays wins (always on) |
+| `P06_AvalancheReactor` | Build explode/fall data and **recurse** the next cascade |
+| `P07_ScatterPayout` | Scatter-specific payout |
+| `P08_SlotSumPayouts` | Sum win amounts at each level |
+| `P09_PropertiesAdjustments` | Apply the combined multiplier boost; stamp win fields on the tree |
 | `P10_FreeSpins` | Trigger and run the whole free-spins session |
 | `P99_ParSheetTracking` | Emit par-sheet events (no-op on normal `/spin`) |
 
 **Why a chain:** each rule is isolated, independently testable, and toggled in or out by the `bonuses`
-registry — e.g. `P03`/`P08`/`P09`/`P10` are only added when their bonus is enabled, so disabling a
+registry — e.g. `P03`/`P04`/`P07`/`P10` are only added when their bonus is enabled, so disabling a
 feature removes its step rather than branching inside a monolith. The whole design is **config-driven**:
 `SlotContextFactory` deserializes `gatez-of-olympus-math-config.json` into a `SlotContext` (the math
 certificate), and nothing about pay table, reel sets, spawn tables, or free-spins parameters is
@@ -219,12 +219,12 @@ gatez_of_olympus/
 │   │               │   ├── P01_StickyApplierProcessor.java        # Apply sticky/carried state
 │   │               │   ├── P02_PopulateScreenProcessor.java       # Draw the 6×5 screen from reel strips
 │   │               │   ├── P03_MultiplierSpawnProcessor.java      # Inject multiplier symbols (weighted)
-│   │               │   ├── P04_ScatterPayoutStrategyProcessor.java# Select scatter-pays strategy
-│   │               │   ├── P05_AvalancheReactorProcessor.java     # Reactor: explode wins, cascade, recurse
-│   │               │   ├── P06_SlotSumPayoutsProcessor.java       # Sum per-symbol payouts
-│   │               │   ├── P07_PropertiesAdjustmentsProcessor.java# Apply combined multiplier boost per spin
-│   │               │   ├── P08_ScatterSpawnProcessor.java         # Inject Zeus scatter symbols (weighted)
-│   │               │   ├── P09_ScatterPayoutProcessor.java        # Scatter-specific payout
+│   │               │   ├── P04_ScatterSpawnProcessor.java         # Inject Zeus scatter symbols (weighted)
+│   │               │   ├── P05_ScatterPayoutStrategyProcessor.java# Select scatter-pays strategy
+│   │               │   ├── P06_AvalancheReactorProcessor.java     # Reactor: explode wins, cascade, recurse
+│   │               │   ├── P07_ScatterPayoutProcessor.java        # Scatter-specific payout
+│   │               │   ├── P08_SlotSumPayoutsProcessor.java       # Sum per-symbol payouts
+│   │               │   ├── P09_PropertiesAdjustmentsProcessor.java# Apply combined multiplier boost per spin
 │   │               │   ├── P10_FreeSpinsProcessor.java            # Trigger/run the free-spins session + retriggers
 │   │               │   └── P99_ParSheetTrackingProcessor.java     # Emit par-sheet events / RTP attribution
 │   │               │
@@ -253,7 +253,7 @@ gatez_of_olympus/
 │       │   │   ├── FreeSpinsLifecycleTest.java          # Whole-session payout model
 │       │   │   ├── FreeSpinsEngineSmokeTest.java        # End-to-end FS smoke
 │       │   │   ├── ParSheetFreeSpinsAttributionTest.java# FS RTP attribution
-│       │   │   ├── ScatterSpawnProcessorTest.java / ScatterPayoutProcessorTest.java  # P08/P09
+│       │   │   ├── ScatterSpawnProcessorTest.java / ScatterPayoutProcessorTest.java  # P04/P07
 │       │   │   ├── FreeSpinsTestSupport.java / StubFreeSpinsContext.java  # Test fixtures
 │       │   │   ├── RecordingRNG.java / ScriptedRNG.java / SequenceGenerator.java  # RNG test doubles
 │       │   │   └── dto/

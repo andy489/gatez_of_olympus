@@ -49,17 +49,17 @@ public class GatezOfOlympusSlotGame extends SlotContext {
                 .setConfig(multiplierSpawn)
                 .setMultiplierSymbolIds(tileIds.get("multiplier"));
 
-        P08_ScatterSpawnProcessor p08 = new P08_ScatterSpawnProcessor()
+        P04_ScatterSpawnProcessor p04 = new P04_ScatterSpawnProcessor()
                 .setConfig(freeSpins != null ? freeSpins.getScatterSpawn() : null)
                 .setMultiplierSymbolIds(tileIds.get("multiplier"));
 
-        P04_ScatterPayoutStrategyProcessor p04 = new P04_ScatterPayoutStrategyProcessor()
+        P05_ScatterPayoutStrategyProcessor p05 = new P05_ScatterPayoutStrategyProcessor()
                 .setPayouts(payTable)
                 .setStrategy(strategy)
                 .setMinMatch(minMatch)
                 .setExcludeMatchSymbols(scatterSymbolIds());
 
-        P05_AvalancheReactorProcessor p05 = new P05_AvalancheReactorProcessor()
+        P06_AvalancheReactorProcessor p06 = new P06_AvalancheReactorProcessor()
                 .setReelSetIndexes(reelSetIndexes)
                 .setReelSetChances(reelSetChances)
                 .setExcludeMatchSymbols(scatterSymbolIds())
@@ -67,18 +67,18 @@ public class GatezOfOlympusSlotGame extends SlotContext {
                 .setFreeSpinsReelSetChances(freeSpins != null ? freeSpins.getFreeSpinsReelSetChances() : null)
                 .setAvalancheMode(avalancheMode);
 
-        P06_SlotSumPayoutsProcessor p06 = new P06_SlotSumPayoutsProcessor();
-
-        P07_PropertiesAdjustmentsProcessor p07 = new P07_PropertiesAdjustmentsProcessor()
-                .setMultiplierSymbolIds(tileIds.get("multiplier"));
-
-        P09_ScatterPayoutProcessor p09 = new P09_ScatterPayoutProcessor()
+        P07_ScatterPayoutProcessor p07 = new P07_ScatterPayoutProcessor()
                 .setScatterPayouts(freeSpins != null && freeSpins.getScatterSpawn() != null
                         ? payTable.get(freeSpins.getScatterSpawn().getScatterSymbolId()) : null)
                 .setScatterSymbolId(freeSpins != null && freeSpins.getScatterSpawn() != null
                         ? freeSpins.getScatterSpawn().getScatterSymbolId() : null)
                 .setScatterMinMatch(freeSpins != null && freeSpins.getScatterSpawn() != null
                         ? freeSpins.getScatterSpawn().getScatterMinMatch() : null);
+
+        P08_SlotSumPayoutsProcessor p08 = new P08_SlotSumPayoutsProcessor();
+
+        P09_PropertiesAdjustmentsProcessor p09 = new P09_PropertiesAdjustmentsProcessor()
+                .setMultiplierSymbolIds(tileIds.get("multiplier"));
 
         P10_FreeSpinsProcessor p10 = new P10_FreeSpinsProcessor()
                 .setConfig(freeSpins)
@@ -99,15 +99,15 @@ public class GatezOfOlympusSlotGame extends SlotContext {
             spinProcessors.add(p03);
         }
         if (isFreeSpinsEnabled()) {         // bonus id 2 = Free Spins — scatters only land when enabled
-            spinProcessors.add(p08);
+            spinProcessors.add(p04);
         }
-        spinProcessors.add(p04);           // base scatter-pays win engine — always on, never toggled
-        spinProcessors.add(p05);
-        if (isFreeSpinsEnabled()) {         // scatter (Zeus) pay — once, on the settled final screen
-            spinProcessors.add(p09);
-        }
+        spinProcessors.add(p05);           // base scatter-pays win engine — always on, never toggled
         spinProcessors.add(p06);
-        spinProcessors.add(p07);
+        if (isFreeSpinsEnabled()) {         // scatter (Zeus) pay — once, on the settled final screen
+            spinProcessors.add(p07);
+        }
+        spinProcessors.add(p08);
+        spinProcessors.add(p09);
         if (isFreeSpinsEnabled()) {         // free-spins trigger + session orchestrator
             spinProcessors.add(p10);
         }

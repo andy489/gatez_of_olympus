@@ -20,7 +20,7 @@ import static com.radar.gatez.service.gamelogic.core.util.UtilConstants.isFreeSp
 
 @Setter
 @Accessors(chain = true)
-public class P05_AvalancheReactorProcessor implements SlotSpinProcessor {
+public class P06_AvalancheReactorProcessor implements SlotSpinProcessor {
 
     private TreeMap<Integer, List<Integer>> reelSetIndexes;
     private TreeMap<Integer, List<Double>> reelSetChances;
@@ -39,7 +39,7 @@ public class P05_AvalancheReactorProcessor implements SlotSpinProcessor {
     /**
      * Symbols that must never be exploded by the Reactor even if they somehow appear in a contact
      * (scatters). They stay on the grid and lock via the hold path, persisting to the final screen
-     * where they are counted (free-spins trigger) and paid once ({@link P09_ScatterPayoutProcessor}).
+     * where they are counted (free-spins trigger) and paid once ({@link P07_ScatterPayoutProcessor}).
      */
     private List<Integer> excludeMatchSymbols;
 

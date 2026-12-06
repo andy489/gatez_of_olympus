@@ -4,7 +4,7 @@ import com.radar.gatez.service.gamelogic.dto.SlotGameDto;
 import com.radar.gatez.service.gamelogic.dto.payout.BaseDto;
 import com.radar.gatez.service.gamelogic.dto.payout.SlotContactDto;
 import com.radar.gatez.service.gamelogic.dto.payout.SlotContactsDto;
-import com.radar.gatez.service.gamelogic.processors.P09_ScatterPayoutProcessor;
+import com.radar.gatez.service.gamelogic.processors.P07_ScatterPayoutProcessor;
 import org.junit.jupiter.api.Test;
 
 import java.util.TreeMap;
@@ -19,12 +19,12 @@ class ScatterPayoutProcessorTest {
 
     private static final int SCATTER_ID = 10;
 
-    private P09_ScatterPayoutProcessor processor() {
+    private P07_ScatterPayoutProcessor processor() {
         TreeMap<Integer, Double> payouts = new TreeMap<>();
         payouts.put(4, 2.5);
         payouts.put(5, 5.0);
         payouts.put(6, 50.0);
-        return new P09_ScatterPayoutProcessor()
+        return new P07_ScatterPayoutProcessor()
                 .setScatterPayouts(payouts)
                 .setScatterSymbolId(SCATTER_ID)
                 .setScatterMinMatch(4);

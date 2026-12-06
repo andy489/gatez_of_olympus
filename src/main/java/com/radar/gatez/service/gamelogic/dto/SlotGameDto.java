@@ -167,7 +167,7 @@ public class SlotGameDto extends BaseDto implements Serializable {
     /**
      * One sequence's total after multipliers: the sum of raw per-node {@code winAmount} over the chain,
      * multiplied by the combined multiplier (max sticky {@code accumulatedMultiplier} across the chain,
-     * treated as 1.0 when absent or zero). Mirrors {@code P07_PropertiesAdjustmentsProcessor}.
+     * treated as 1.0 when absent or zero). Mirrors {@code P09_PropertiesAdjustmentsProcessor}.
      */
     private static double boostedSequenceTotal(List<SlotGameDto> chain) {
         double rawSum = 0.0;

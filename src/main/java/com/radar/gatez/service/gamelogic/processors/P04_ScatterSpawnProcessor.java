@@ -33,7 +33,7 @@ import static com.radar.gatez.service.gamelogic.core.util.UtilConstants.isSpinRo
  */
 @Setter
 @Accessors(chain = true)
-public class P08_ScatterSpawnProcessor implements SlotSpinProcessor {
+public class P04_ScatterSpawnProcessor implements SlotSpinProcessor {
 
     private FreeSpinsConfig.ScatterSpawnConfig config;
     private List<Integer> multiplierSymbolIds;

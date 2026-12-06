@@ -17,7 +17,7 @@ import java.util.TreeMap;
 
 @Setter
 @Accessors(chain = true)
-public class P04_ScatterPayoutStrategyProcessor implements SlotSpinProcessor {
+public class P05_ScatterPayoutStrategyProcessor implements SlotSpinProcessor {
 
     private Map<Integer, TreeMap<Integer, Double>> payouts;
     private Strategy strategy;

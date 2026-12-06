@@ -21,22 +21,22 @@ import static com.radar.gatez.service.gamelogic.core.util.UtilConstants.isSpinRo
  * Pays the scatter symbol (Zeus) once per spin, on the final settled screen — scatter-pays semantics
  * (pay anywhere, by total count) that must sit OUTSIDE the Reactor explode/reroll cycle.
  *
- * <p>Zeus is deliberately excluded from {@link P04_ScatterPayoutStrategyProcessor}'s per-cascade
- * contacts and from {@link P05_AvalancheReactorProcessor}'s explode set: if it were a normal contact it
+ * <p>Zeus is deliberately excluded from {@link P05_ScatterPayoutStrategyProcessor}'s per-cascade
+ * contacts and from {@link P06_AvalancheReactorProcessor}'s explode set: if it were a normal contact it
  * would be exploded off the grid every cascade (killing the free-spins trigger, which counts scatters on
  * the final screen) and/or paid on every cascade. Instead it locks via the existing sticky-hold path and
  * is paid exactly once here, after the Reactor has fully settled.
  *
- * <p>Runs only at the spin root ({@code level 0} or {@code 1000}); by then {@link P05} has synchronously
- * built the whole cascade tree. The scatter win is written onto the deepest (final) node — folded into
- * that node's {@code winAmount} — so the root's {@link P07_PropertiesAdjustmentsProcessor} pass, which
- * sums every node's {@code winAmount} into {@code cumulativeWinAmount}, picks it up and it flows into RTP.
+ * <p>Runs only at the spin root ({@code level 0} or {@code 1000}); by then {@link P06_AvalancheReactorProcessor}
+ * has synchronously built the whole cascade tree. The scatter win is written onto the deepest (final) node —
+ * folded into that node's {@code winAmount} — so the root's {@link P09_PropertiesAdjustmentsProcessor} pass,
+ * which sums every node's {@code winAmount} into {@code cumulativeWinAmount}, picks it up and it flows into RTP.
  * The pay is read from the shared pay table row for the scatter symbol by a floor lookup on the count,
  * so exact counts 4/5/6 map to their configured multiples; scatter pays are NOT multiplied by spheres.
  */
 @Setter
 @Accessors(chain = true)
-public class P09_ScatterPayoutProcessor implements SlotSpinProcessor {
+public class P07_ScatterPayoutProcessor implements SlotSpinProcessor {
 
     private TreeMap<Integer, Double> scatterPayouts;
     private Integer scatterSymbolId;
@@ -96,8 +96,8 @@ public class P09_ScatterPayoutProcessor implements SlotSpinProcessor {
 
         finalNode.getPayoutData().add(0, contactsDto);
 
-        // P06 already ran on this (deepest) node, so fold the scatter win into its winAmount directly;
-        // the root P07 sum then carries it into cumulativeWinAmount / RTP.
+        // P08 already ran on this (deepest) node, so fold the scatter win into its winAmount directly;
+        // the root P09 sum then carries it into cumulativeWinAmount / RTP.
         double nodeWin = finalNode.getWinAmount() != null ? finalNode.getWinAmount() : 0.0;
         finalNode.setWinAmount(roundToPrecision(nodeWin + singularPayout));
     }

@@ -15,7 +15,7 @@ import static com.radar.gatez.service.gamelogic.core.util.UtilConstants.isSpinRo
 
 @Setter
 @Accessors(chain = true)
-public class P07_PropertiesAdjustmentsProcessor implements SlotSpinProcessor {
+public class P09_PropertiesAdjustmentsProcessor implements SlotSpinProcessor {
 
     /** Multiplier (sphere) symbol ids, injected from the tile registry — formerly a hardcoded 11..14. */
     private List<Integer> multiplierSymbolIds;

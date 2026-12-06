@@ -6,7 +6,7 @@ import com.radar.gatez.service.gamelogic.core.data.SlotGameStickyData;
 import com.radar.gatez.service.gamelogic.dto.SlotGameDto;
 import com.radar.gatez.service.gamelogic.dto.payout.BaseDto;
 import com.radar.gatez.service.gamelogic.dto.payout.SlotScatterSpawnDto;
-import com.radar.gatez.service.gamelogic.processors.P08_ScatterSpawnProcessor;
+import com.radar.gatez.service.gamelogic.processors.P04_ScatterSpawnProcessor;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -74,12 +74,12 @@ class ScatterSpawnProcessorTest {
             ScriptedRNG rng = new ScriptedRNG().queueInts(target);
             SlotContext ctx = ctx(new SlotContext(), rng);
 
-            P08_ScatterSpawnProcessor p08 = new P08_ScatterSpawnProcessor()
+            P04_ScatterSpawnProcessor p04 = new P04_ScatterSpawnProcessor()
                     .setConfig(config(SCATTER_ID))
                     .setMultiplierSymbolIds(List.of(11, 12, 13, 14));
 
             SlotGameDto spin = emptySpin();
-            p08.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), 0);
+            p04.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), 0);
 
             assertEquals(target, countScatters(spin.getGrid(), SCATTER_ID),
                     target + " scatters must be placed on the grid");
@@ -99,10 +99,10 @@ class ScatterSpawnProcessorTest {
         for (int target : new int[]{3, 4, 5, 6}) {
             ScriptedRNG rng = new ScriptedRNG().queueInts(target);
             SlotContext ctx = ctx(new SlotContext(), rng);
-            P08_ScatterSpawnProcessor p08 = new P08_ScatterSpawnProcessor()
+            P04_ScatterSpawnProcessor p04 = new P04_ScatterSpawnProcessor()
                     .setConfig(config(SCATTER_ID)).setMultiplierSymbolIds(List.of(11, 12, 13, 14));
             SlotGameDto spin = emptySpin();
-            p08.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), 0);
+            p04.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), 0);
             assertEquals(target, countScatters(spin.getGrid(), SCATTER_ID));
         }
     }
@@ -111,10 +111,10 @@ class ScatterSpawnProcessorTest {
     void zeroScattersEmitsNoDescriptor() {
         ScriptedRNG rng = new ScriptedRNG().queueInts(0);
         SlotContext ctx = ctx(new SlotContext(), rng);
-        P08_ScatterSpawnProcessor p08 = new P08_ScatterSpawnProcessor()
+        P04_ScatterSpawnProcessor p04 = new P04_ScatterSpawnProcessor()
                 .setConfig(config(SCATTER_ID)).setMultiplierSymbolIds(List.of(11, 12, 13, 14));
         SlotGameDto spin = emptySpin();
-        p08.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), 0);
+        p04.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), 0);
         assertNull(descriptor(spin), "no descriptor when zero scatters roll");
         assertEquals(0, countScatters(spin.getGrid(), SCATTER_ID));
     }
@@ -124,10 +124,10 @@ class ScatterSpawnProcessorTest {
         // At recursion 1000 the processor must use the free table (present) and still place scatters.
         ScriptedRNG rng = new ScriptedRNG().queueInts(5);
         SlotContext ctx = ctx(new SlotContext(), rng);
-        P08_ScatterSpawnProcessor p08 = new P08_ScatterSpawnProcessor()
+        P04_ScatterSpawnProcessor p04 = new P04_ScatterSpawnProcessor()
                 .setConfig(config(SCATTER_ID)).setMultiplierSymbolIds(List.of(11, 12, 13, 14));
         SlotGameDto spin = emptySpin();
-        p08.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), FREE_SPINS_RECURSION_BASE);
+        p04.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), FREE_SPINS_RECURSION_BASE);
         assertEquals(5, countScatters(spin.getGrid(), SCATTER_ID));
     }
 
@@ -145,13 +145,13 @@ class ScatterSpawnProcessorTest {
         // RNG script: count=1, reel-pick index 0 (reel 0 is first candidate), free-row index 0.
         ScriptedRNG rng = new ScriptedRNG().queueInts(1, 0, 0);
         SlotContext ctx = ctx(new SlotContext(), rng);
-        P08_ScatterSpawnProcessor p08 = new P08_ScatterSpawnProcessor()
+        P04_ScatterSpawnProcessor p04 = new P04_ScatterSpawnProcessor()
                 .setConfig(config(SCATTER_ID)).setMultiplierSymbolIds(List.of(11, 12, 13, 14));
 
         SlotGameDto spin = emptySpin();
         spin.getGrid().get(0).set(0, SCATTER_ID);   // pre-existing scatter on reel 0
 
-        p08.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), 1);
+        p04.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), 1);
 
         assertEquals(2, countScattersOnReel(spin.getGrid(), 0, SCATTER_ID),
                 "a cascade may stack a second scatter onto a reel that already holds one");
@@ -164,13 +164,13 @@ class ScatterSpawnProcessorTest {
         // RNG script: count=1, reel-pick index 0 (first remaining candidate = reel 1), free-row index 0.
         ScriptedRNG rng = new ScriptedRNG().queueInts(1, 0, 0);
         SlotContext ctx = ctx(new SlotContext(), rng);
-        P08_ScatterSpawnProcessor p08 = new P08_ScatterSpawnProcessor()
+        P04_ScatterSpawnProcessor p04 = new P04_ScatterSpawnProcessor()
                 .setConfig(config(SCATTER_ID)).setMultiplierSymbolIds(List.of(11, 12, 13, 14));
 
         SlotGameDto spin = emptySpin();
         spin.getGrid().get(0).set(0, SCATTER_ID);   // pre-existing scatter on reel 0
 
-        p08.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), 0);
+        p04.processSpin(spin, ctx, 0, List.of(), 1.0, new SlotGameStickyData(), 0);
 
         assertEquals(1, countScattersOnReel(spin.getGrid(), 0, SCATTER_ID),
                 "the main spin must not stack a second scatter onto an already-occupied reel");
